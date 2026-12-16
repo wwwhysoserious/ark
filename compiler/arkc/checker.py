@@ -246,11 +246,11 @@ class Checker:
                     if p.tyn is None:
                         self.fail("X1", p, f"extern param {p.name} needs a type")
                     t = self.resolve(p.tyn, mod)
-                    if t.k in ("struct", "sum", "array", "map"):
+                    if t.k in ("struct", "sum", "array", "map", "slice"):
                         self.fail("X1", p, f"extern param type {t} not supported")
                     ptys.append(t)
                 ret = self.resolve(f.rtyn, mod) if f.rtyn else VOID
-                if ret.k in ("struct", "sum", "array", "map"):
+                if ret.k in ("struct", "sum", "array", "map", "slice"):
                     self.fail("X1", f, f"extern return type {ret} not supported")
                 mod.externs[f.name] = ExternInfo(f, ptys, ret, ex.libs)
             except CompileError as e:

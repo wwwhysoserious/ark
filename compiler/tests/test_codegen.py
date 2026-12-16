@@ -149,6 +149,72 @@ class TestCodegen(unittest.TestCase):
                     rc = subprocess.run([str(c_bin)], capture_output=True, text=True)
                     self.assertEqual(ra.stdout, rc.stdout, name)
 
+    def test_fixed_array_initialised_from_literal(self):
+        # Regression: `b [3]int = [1,2,3]` used to emit invalid C (array assigned from a pointer).
+        src = (
+            'g [3]int = [4, 5, 6]\n'
+            'fn f\n'
+            ' b [3]int = [1, 2, 3]\n'
+            ' c [3]int = b\n'
+            ' c[0] = 9\n'
+            ' b[0] + c[0] + b.len\n'
+            'print f()\n'
+            'print g[2]\n'
+        )
+        r, _ = build_and_run(src)
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "13\n6\n")
+
+    def test_payloadless_variant_in_mixed_sum_has_no_c_warning(self):
+        # Regression: `End()` in a sum with payload variants emitted `(T){2}`, which warns under -Wextra --werror.
+        src = (
+            'type Tok = Id str | Num int | End\n'
+            'fn d t\n'
+            ' match t\n'
+            '  Id s: print "id {s}"\n'
+            '  Num n: print "num {n}"\n'
+            '  End: print "end"\n'
+            'd(Id("x"))\n'
+            'd(End())\n'
+        )
+        r, _ = build_and_run(src)
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "id x\nend\n")
+
+    def test_ret_value_is_evaluated_before_scope_arena_is_freed(self):
+        # Regression: `ret it.id` inside a scope read the struct after the arena was released.
+        src = (
+            'type Item\n'
+            ' id int\n'
+            'fn make n\n'
+            ' scope\n'
+            '  it = Item{id: n}\n'
+            '  ret it.id\n'
+            'fn tail n\n'
+            ' finally print "bye"\n'
+            ' n * 2\n'
+            'print make(7)\n'
+            'print tail(4)\n'
+        )
+        r, _ = build_and_run(src)
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "7\nbye\n8\n")
+
+    def test_push_on_str_slice_and_on_str_do_not_clash(self):
+        # Regression: []str push and str/[]byte push both emitted `ak_push_str`, so using both failed in C.
+        src = (
+            'xs []str\n'
+            'xs.push("a")\n'
+            's = ""\n'
+            's.push(65)\n'
+            'b []byte\n'
+            'b.push(66)\n'
+            'print "{xs.len} {s} {b}"\n'
+        )
+        r, _ = build_and_run(src)
+        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.stdout, "1 A B\n")
+
 
 if __name__ == "__main__":
     unittest.main()

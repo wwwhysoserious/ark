@@ -95,6 +95,7 @@ class TestChecker(unittest.TestCase):
         self.assertErr('extern "Rust"\n fn f(x int) int\n', "X1", 1, 1)
         self.assertErr('extern "C"\n fn f(x) int\n', "X1", 2, 7)
         self.assertErr('type S\n x int\nextern "C"\n fn f(s S) int\n', "X1", 4, 7)
+        self.assertErr('extern "C"\n fn f(x []int) int\n', "X1", 2, 7)  # slices have no C ABI mapping
 
 
 if __name__ == "__main__":

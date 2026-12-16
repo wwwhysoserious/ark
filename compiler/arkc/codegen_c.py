@@ -225,7 +225,7 @@ class CodegenC:
         self.used_incs.add("<string.h>")
         if is_bytes(sl_ty):
             self.need_sec("str")
-            m = "str"
+            m = "bytes"  # distinct from the "str" key of a []str slice's push helper
         else:
             self.need_slice(sl_ty.a)
             m = self.mangle(sl_ty.a)
@@ -661,7 +661,7 @@ class CodegenC:
     def _emit_push_impl(self, m, sl_ty):
         if is_bytes(sl_ty):
             return (
-                "static inline void ak_push_str(ak_str *s, uint8_t v) {\n"
+                "static inline void ak_push_bytes(ak_str *s, uint8_t v) {\n"
                 "    if (s->n >= s->cap) {\n"
                 "        int64_t ncap = s->cap ? s->cap * 2 : 16;\n"
                 "        if (ncap <= s->n) ncap = s->n + 16;\n"
@@ -819,25 +819,38 @@ class CodegenC:
             return "true" if ty.n > 0 else "false"
         return expr_c
 
+    def _pending_cleanups(self):
+        for fr in reversed(self.cleanups):
+            if fr["items"]:
+                return True
+            if fr["kind"] == "fn":
+                break
+        return False
+
     def emit_return_val(self, val_c, val_ty):
-        self.emit_cleanups_until("fn")
+        # Build the returned C expression first; if cleanups (scope arenas, finally) will run
+        # before the return, evaluate it into a temporary BEFORE they run, so that
+        # `ret p.field` inside a scope reads the arena before it is released.
         if self.cur_inst is None:
-            v = self.coerce(val_c, val_ty, INT)
-            self.emit(f"return (int)({v});")
-            return
-        ret_c = self.cur_ret_c()
-        if self.cur_inst.fallible:
-            if self.cur_inst.ret == VOID:
-                self.emit(f"return ({ret_c}){{0}};")
-            else:
-                v = self.coerce(val_c, val_ty, self.cur_inst.ret)
-                self.emit(f"return ({ret_c}){{0, {v}}};")
+            expr = f"(int)({self.coerce(val_c, val_ty, INT)})"
+            ret_c = "int"
         else:
-            if self.cur_inst.ret == VOID:
-                self.emit("return;")
+            ret_c = self.cur_ret_c()
+            if self.cur_inst.fallible:
+                if self.cur_inst.ret == VOID:
+                    expr = f"({ret_c}){{0}}"
+                else:
+                    expr = f"({ret_c}){{0, {self.coerce(val_c, val_ty, self.cur_inst.ret)}}}"
+            elif self.cur_inst.ret == VOID:
+                expr = None
             else:
-                v = self.coerce(val_c, val_ty, self.cur_inst.ret)
-                self.emit(f"return {v};")
+                expr = self.coerce(val_c, val_ty, self.cur_inst.ret)
+        if expr is not None and self._pending_cleanups():
+            tmp = self.tmp("_rv")
+            self.emit(f"{ret_c} {tmp} = {expr};")
+            expr = tmp
+        self.emit_cleanups_until("fn")
+        self.emit(f"return {expr};" if expr is not None else "return;")
 
     def emit_return_err(self, code_c="1"):
         self.emit_cleanups_until("fn")
@@ -917,7 +930,14 @@ class CodegenC:
             v = self.gen_expr(s.init)
             sy = s.syms[0]
             val = self.coerce(v, s.init.ty, sy.ty)
-            if sy.kind == "global":
+            if sy.ty.k == "array":
+                # C arrays cannot be assigned or initialised from a pointer: copy the elements.
+                if sy.kind != "global":
+                    self.emit(f"{self.c_decl(sy.ty, sy.cname)};")
+                self.emit(f"memcpy({sy.cname}, {val}, sizeof({sy.cname}));")
+                if sy.kind != "global" and not sy.used:
+                    self.emit(f"(void){sy.cname};")
+            elif sy.kind == "global":
                 self.emit(f"{sy.cname} = {val};")
             else:
                 self.emit(f"{self.c_decl(sy.ty, sy.cname)} = {val};")
@@ -1791,7 +1811,7 @@ class CodegenC:
             self.need_sum(si.uid)
             _, vt = si.variants[idx]
             if vt is None:
-                return f"({si.cname}){{{idx}}}"
+                return f"({si.cname}){{.tag = {idx}}}"
             av = self.gen_expr(e.full[0])
             return f"({si.cname}){{{idx}, {{.v{idx} = {self.coerce(av, e.full[0].ty, vt)}}}}}"
 
