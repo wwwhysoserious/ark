@@ -1,0 +1,10 @@
+{
+  "name": "19_mod_math",
+  "category": "modules",
+  "description": "Multi-file module composition (vec + stats_mod) with private helpers and tree-shaken unused symbols",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["modules", "use", "qualified-access", "tree-shaking", "structs", "real"],
+  "tree_shake_absent": ["cross_unused", "UnusedVec3", "harmonic_unused"]
+}

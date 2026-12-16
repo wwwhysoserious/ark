@@ -1,0 +1,10 @@
+{
+  "name": "18_ffi_haversine",
+  "category": "ffi",
+  "description": "Great-circle Haversine distance calculator using extern C FFI to libm (sin, cos, sqrt, atan2)",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "c_libs": ["m"],
+  "features": ["extern-c", "libm", "structs", "real", "float-fmt"]
+}

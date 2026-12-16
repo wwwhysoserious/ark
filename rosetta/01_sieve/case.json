@@ -1,0 +1,9 @@
+{
+  "name": "01_sieve",
+  "category": "algorithms",
+  "description": "Sieve of Eratosthenes up to N: count primes and print the last 5 primes",
+  "args": ["10000"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["slices", "new-slice", "loops", "push", "list-comp", "join"]
+}

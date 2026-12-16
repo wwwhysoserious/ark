@@ -1,0 +1,9 @@
+{
+  "name": "02_fibonacci_memo",
+  "category": "algorithms",
+  "description": "Memoized Fibonacci sequence using a map[int]long cache",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["recursion", "map", "long", "file-read"]
+}

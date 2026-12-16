@@ -1,0 +1,9 @@
+{
+  "name": "15_grep_mini",
+  "category": "text",
+  "description": "Case-insensitive substring search reporting 1-based line numbers and match count",
+  "args": ["{case_dir}/in.txt", "error"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["read", "lines", "lower", "slicing", "enumerate"]
+}

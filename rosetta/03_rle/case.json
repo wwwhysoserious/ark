@@ -1,0 +1,9 @@
+{
+  "name": "03_rle",
+  "category": "encoding",
+  "description": "Run-Length Encoding and Decoding with roundtrip verification",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["bytes", "push", "str-conv", "digit", "errors"]
+}

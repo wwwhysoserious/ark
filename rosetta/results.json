@@ -1,0 +1,1460 @@
+{
+  "summary": {
+    "total_cases": 20,
+    "passed_cases": 20,
+    "langs": {
+      "ak": {
+        "passed": 20,
+        "total_o200k": 5763,
+        "avg_o200k": 288.15,
+        "total_cl100k": 5740,
+        "avg_cl100k": 287.0,
+        "avg_bin_bytes": 20716.4,
+        "avg_small_bin_bytes": 15898.4,
+        "avg_compile_ms": 761.94,
+        "avg_run_ms": 2.811
+      },
+      "c": {
+        "passed": 20,
+        "total_o200k": 12802,
+        "avg_o200k": 640.1,
+        "total_cl100k": 12766,
+        "avg_cl100k": 638.3,
+        "avg_bin_bytes": 16893.6,
+        "avg_small_bin_bytes": null,
+        "avg_compile_ms": 213.8,
+        "avg_run_ms": 3.071
+      },
+      "rs": {
+        "passed": 20,
+        "total_o200k": 8560,
+        "avg_o200k": 428.0,
+        "total_cl100k": 8520,
+        "avg_cl100k": 426.0,
+        "avg_bin_bytes": 3933552.4,
+        "avg_small_bin_bytes": null,
+        "avg_compile_ms": 668.77,
+        "avg_run_ms": 4.2
+      }
+    },
+    "comparisons": {
+      "ak_vs_c": {
+        "total_saved_o200k_pct": 54.98,
+        "total_saved_cl100k_pct": 55.04,
+        "best_o200k": {
+          "case": "16_diff_lines",
+          "saved_pct": 77.05,
+          "ak": 190,
+          "c": 828
+        },
+        "worst_o200k": {
+          "case": "19_mod_math",
+          "saved_pct": -12.71,
+          "ak": 461,
+          "c": 409
+        },
+        "best_cl100k": {
+          "case": "16_diff_lines",
+          "saved_pct": 77.12,
+          "ak": 189,
+          "c": 826
+        },
+        "worst_cl100k": {
+          "case": "19_mod_math",
+          "saved_pct": -13.58,
+          "ak": 460,
+          "c": 405
+        }
+      },
+      "ak_vs_rs": {
+        "total_saved_o200k_pct": 32.68,
+        "total_saved_cl100k_pct": 32.63,
+        "best_o200k": {
+          "case": "02_fibonacci_memo",
+          "saved_pct": 56.81,
+          "ak": 111,
+          "rs": 257
+        },
+        "worst_o200k": {
+          "case": "19_mod_math",
+          "saved_pct": -3.36,
+          "ak": 461,
+          "rs": 446
+        },
+        "best_cl100k": {
+          "case": "02_fibonacci_memo",
+          "saved_pct": 56.69,
+          "ak": 110,
+          "rs": 254
+        },
+        "worst_cl100k": {
+          "case": "19_mod_math",
+          "saved_pct": -3.37,
+          "ak": 460,
+          "rs": 445
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "01_sieve",
+      "dir": "01_sieve",
+      "category": "algorithms",
+      "description": "Sieve of Eratosthenes up to N: count primes and print the last 5 primes",
+      "features": [
+        "slices",
+        "new-slice",
+        "loops",
+        "push",
+        "list-comp",
+        "join"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 176,
+            "cl100k": 175,
+            "bytes": 430,
+            "lines": 21,
+            "file_count": 1
+          },
+          "bin_bytes": 17008,
+          "small_bin_bytes": 14464,
+          "compile_ms": 502.32,
+          "run_ms": 1.744,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 318,
+            "cl100k": 318,
+            "bytes": 939,
+            "lines": 36,
+            "file_count": 1
+          },
+          "bin_bytes": 16224,
+          "small_bin_bytes": null,
+          "compile_ms": 162.5,
+          "run_ms": 1.955,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 250,
+            "cl100k": 249,
+            "bytes": 850,
+            "lines": 31,
+            "file_count": 1
+          },
+          "bin_bytes": 3907800,
+          "small_bin_bytes": null,
+          "compile_ms": 454.83,
+          "run_ms": 2.725,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "02_fibonacci_memo",
+      "dir": "02_fibonacci_memo",
+      "category": "algorithms",
+      "description": "Memoized Fibonacci sequence using a map[int]long cache",
+      "features": [
+        "recursion",
+        "map",
+        "long",
+        "file-read"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 111,
+            "cl100k": 110,
+            "bytes": 300,
+            "lines": 16,
+            "file_count": 1
+          },
+          "bin_bytes": 16984,
+          "small_bin_bytes": 14464,
+          "compile_ms": 551.01,
+          "run_ms": 1.831,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 276,
+            "cl100k": 274,
+            "bytes": 862,
+            "lines": 39,
+            "file_count": 1
+          },
+          "bin_bytes": 16392,
+          "small_bin_bytes": null,
+          "compile_ms": 192.09,
+          "run_ms": 2.201,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 257,
+            "cl100k": 254,
+            "bytes": 837,
+            "lines": 34,
+            "file_count": 1
+          },
+          "bin_bytes": 3930728,
+          "small_bin_bytes": null,
+          "compile_ms": 482.69,
+          "run_ms": 2.246,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "03_rle",
+      "dir": "03_rle",
+      "category": "encoding",
+      "description": "Run-Length Encoding and Decoding with roundtrip verification",
+      "features": [
+        "bytes",
+        "push",
+        "str-conv",
+        "digit",
+        "errors"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 256,
+            "cl100k": 256,
+            "bytes": 660,
+            "lines": 35,
+            "file_count": 1
+          },
+          "bin_bytes": 21176,
+          "small_bin_bytes": 14464,
+          "compile_ms": 511.81,
+          "run_ms": 1.679,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 727,
+            "cl100k": 726,
+            "bytes": 2158,
+            "lines": 82,
+            "file_count": 1
+          },
+          "bin_bytes": 16544,
+          "small_bin_bytes": null,
+          "compile_ms": 185.32,
+          "run_ms": 2.798,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 450,
+            "cl100k": 450,
+            "bytes": 1524,
+            "lines": 60,
+            "file_count": 1
+          },
+          "bin_bytes": 3916368,
+          "small_bin_bytes": null,
+          "compile_ms": 348.64,
+          "run_ms": 2.526,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "04_wordfreq",
+      "dir": "04_wordfreq",
+      "category": "text",
+      "description": "Case-insensitive word frequency counter with top-5 sorted output",
+      "features": [
+        "lower",
+        "word",
+        "map",
+        "sort-cmp",
+        "structs",
+        "push"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 202,
+            "cl100k": 202,
+            "bytes": 548,
+            "lines": 24,
+            "file_count": 1
+          },
+          "bin_bytes": 21360,
+          "small_bin_bytes": 14464,
+          "compile_ms": 650.67,
+          "run_ms": 1.669,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 673,
+            "cl100k": 669,
+            "bytes": 2150,
+            "lines": 73,
+            "file_count": 1
+          },
+          "bin_bytes": 16752,
+          "small_bin_bytes": null,
+          "compile_ms": 178.61,
+          "run_ms": 1.529,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 327,
+            "cl100k": 323,
+            "bytes": 1066,
+            "lines": 35,
+            "file_count": 1
+          },
+          "bin_bytes": 3938296,
+          "small_bin_bytes": null,
+          "compile_ms": 585.16,
+          "run_ms": 4.905,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "05_ini_parser",
+      "dir": "05_ini_parser",
+      "category": "parsing",
+      "description": "INI configuration parser supporting sections, comments, and key queries",
+      "features": [
+        "trim",
+        "slicing",
+        "map",
+        "in",
+        "interpolation"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 212,
+            "cl100k": 211,
+            "bytes": 538,
+            "lines": 24,
+            "file_count": 1
+          },
+          "bin_bytes": 21088,
+          "small_bin_bytes": 14464,
+          "compile_ms": 614.74,
+          "run_ms": 2.004,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 683,
+            "cl100k": 682,
+            "bytes": 2179,
+            "lines": 78,
+            "file_count": 1
+          },
+          "bin_bytes": 16632,
+          "small_bin_bytes": null,
+          "compile_ms": 189.8,
+          "run_ms": 1.56,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 312,
+            "cl100k": 311,
+            "bytes": 1124,
+            "lines": 36,
+            "file_count": 1
+          },
+          "bin_bytes": 3936104,
+          "small_bin_bytes": null,
+          "compile_ms": 573.6,
+          "run_ms": 2.827,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "06_stats",
+      "dir": "06_stats",
+      "category": "math",
+      "description": "Descriptive statistics (count, min, max, mean, median, population stddev via libm sqrt)",
+      "features": [
+        "real",
+        "sort",
+        "extern-c",
+        "libm",
+        "float-fmt"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 220,
+            "cl100k": 220,
+            "bytes": 534,
+            "lines": 25,
+            "file_count": 1
+          },
+          "bin_bytes": 21584,
+          "small_bin_bytes": 14464,
+          "compile_ms": 532.34,
+          "run_ms": 3.387,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 455,
+            "cl100k": 450,
+            "bytes": 1243,
+            "lines": 44,
+            "file_count": 1
+          },
+          "bin_bytes": 16440,
+          "small_bin_bytes": null,
+          "compile_ms": 177.81,
+          "run_ms": 3.058,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 336,
+            "cl100k": 335,
+            "bytes": 1016,
+            "lines": 35,
+            "file_count": 1
+          },
+          "bin_bytes": 3968072,
+          "small_bin_bytes": null,
+          "compile_ms": 600.89,
+          "run_ms": 6.563,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "07_matrix_mul",
+      "dir": "07_matrix_mul",
+      "category": "math",
+      "description": "NxN 64-bit integer matrix multiplication and trace computation",
+      "features": [
+        "long",
+        "new-slice",
+        "split",
+        "nested-loops",
+        "join"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 216,
+            "cl100k": 220,
+            "bytes": 530,
+            "lines": 23,
+            "file_count": 1
+          },
+          "bin_bytes": 17328,
+          "small_bin_bytes": 14464,
+          "compile_ms": 524.2,
+          "run_ms": 3.121,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 564,
+            "cl100k": 566,
+            "bytes": 1578,
+            "lines": 51,
+            "file_count": 1
+          },
+          "bin_bytes": 16368,
+          "small_bin_bytes": null,
+          "compile_ms": 162.22,
+          "run_ms": 2.848,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 325,
+            "cl100k": 326,
+            "bytes": 1034,
+            "lines": 32,
+            "file_count": 1
+          },
+          "bin_bytes": 3922056,
+          "small_bin_bytes": null,
+          "compile_ms": 608.89,
+          "run_ms": 3.836,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "08_csv_agg",
+      "dir": "08_csv_agg",
+      "category": "data",
+      "description": "CSV category aggregation computing count, sum, and average per category",
+      "features": [
+        "lines",
+        "split",
+        "map",
+        "sort",
+        "real",
+        "float-fmt"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 200,
+            "cl100k": 198,
+            "bytes": 526,
+            "lines": 23,
+            "file_count": 1
+          },
+          "bin_bytes": 21600,
+          "small_bin_bytes": 18560,
+          "compile_ms": 1057.87,
+          "run_ms": 3.401,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 694,
+            "cl100k": 687,
+            "bytes": 2144,
+            "lines": 78,
+            "file_count": 1
+          },
+          "bin_bytes": 16656,
+          "small_bin_bytes": null,
+          "compile_ms": 196.05,
+          "run_ms": 3.733,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 357,
+            "cl100k": 356,
+            "bytes": 1159,
+            "lines": 37,
+            "file_count": 1
+          },
+          "bin_bytes": 3970832,
+          "small_bin_bytes": null,
+          "compile_ms": 827.97,
+          "run_ms": 4.773,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "09_json_kv",
+      "dir": "09_json_kv",
+      "category": "parsing",
+      "description": "Flat JSON object parser into sum-type values with key lookup and match dispatch",
+      "features": [
+        "sum-types",
+        "match",
+        "map",
+        "errors",
+        "bytes",
+        "long"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 460,
+            "cl100k": 458,
+            "bytes": 1228,
+            "lines": 69,
+            "file_count": 1
+          },
+          "bin_bytes": 21320,
+          "small_bin_bytes": 18560,
+          "compile_ms": 1027.04,
+          "run_ms": 2.926,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 1207,
+            "cl100k": 1204,
+            "bytes": 3675,
+            "lines": 142,
+            "file_count": 1
+          },
+          "bin_bytes": 16648,
+          "small_bin_bytes": null,
+          "compile_ms": 210.68,
+          "run_ms": 3.263,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 929,
+            "cl100k": 924,
+            "bytes": 3347,
+            "lines": 116,
+            "file_count": 1
+          },
+          "bin_bytes": 3937128,
+          "small_bin_bytes": null,
+          "compile_ms": 647.75,
+          "run_ms": 4.317,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "10_rpn_calc",
+      "dir": "10_rpn_calc",
+      "category": "interpreters",
+      "description": "Reverse Polish Notation calculator with stack operations and error propagation",
+      "features": [
+        "push",
+        "split",
+        "match",
+        "errors",
+        "swap",
+        "long"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 304,
+            "cl100k": 303,
+            "bytes": 802,
+            "lines": 40,
+            "file_count": 1
+          },
+          "bin_bytes": 16992,
+          "small_bin_bytes": 14464,
+          "compile_ms": 592.46,
+          "run_ms": 2.981,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 778,
+            "cl100k": 775,
+            "bytes": 2371,
+            "lines": 70,
+            "file_count": 1
+          },
+          "bin_bytes": 16496,
+          "small_bin_bytes": null,
+          "compile_ms": 146.75,
+          "run_ms": 2.91,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 424,
+            "cl100k": 423,
+            "bytes": 1787,
+            "lines": 65,
+            "file_count": 1
+          },
+          "bin_bytes": 3914512,
+          "small_bin_bytes": null,
+          "compile_ms": 653.27,
+          "run_ms": 5.174,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "11_log_filter",
+      "dir": "11_log_filter",
+      "category": "text",
+      "description": "Structured log severity filter and per-level / per-service aggregator",
+      "features": [
+        "lines",
+        "split",
+        "map",
+        "sort",
+        "join",
+        "slicing"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 261,
+            "cl100k": 254,
+            "bytes": 707,
+            "lines": 28,
+            "file_count": 1
+          },
+          "bin_bytes": 21536,
+          "small_bin_bytes": 18560,
+          "compile_ms": 1090.13,
+          "run_ms": 4.238,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 784,
+            "cl100k": 789,
+            "bytes": 2294,
+            "lines": 77,
+            "file_count": 1
+          },
+          "bin_bytes": 16552,
+          "small_bin_bytes": null,
+          "compile_ms": 235.38,
+          "run_ms": 2.558,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 473,
+            "cl100k": 464,
+            "bytes": 1590,
+            "lines": 54,
+            "file_count": 1
+          },
+          "bin_bytes": 3948464,
+          "small_bin_bytes": null,
+          "compile_ms": 1319.13,
+          "run_ms": 3.659,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "12_bfs_graph",
+      "dir": "12_bfs_graph",
+      "category": "graphs",
+      "description": "Breadth-First Search shortest path and path reconstruction on a directed graph",
+      "features": [
+        "nested-slices",
+        "queue",
+        "push",
+        "new-slice",
+        "join"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 386,
+            "cl100k": 386,
+            "bytes": 956,
+            "lines": 49,
+            "file_count": 1
+          },
+          "bin_bytes": 21264,
+          "small_bin_bytes": 18560,
+          "compile_ms": 1275.89,
+          "run_ms": 3.301,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 721,
+            "cl100k": 720,
+            "bytes": 2090,
+            "lines": 76,
+            "file_count": 1
+          },
+          "bin_bytes": 16456,
+          "small_bin_bytes": null,
+          "compile_ms": 358.4,
+          "run_ms": 5.95,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 477,
+            "cl100k": 475,
+            "bytes": 1656,
+            "lines": 61,
+            "file_count": 1
+          },
+          "bin_bytes": 3923488,
+          "small_bin_bytes": null,
+          "compile_ms": 866.42,
+          "run_ms": 5.726,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "13_dijkstra",
+      "dir": "13_dijkstra",
+      "category": "graphs",
+      "description": "Single-source weighted shortest paths using Dijkstra's algorithm",
+      "features": [
+        "structs",
+        "nested-slices",
+        "long",
+        "new-slice",
+        "push",
+        "join"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 402,
+            "cl100k": 400,
+            "bytes": 1009,
+            "lines": 60,
+            "file_count": 1
+          },
+          "bin_bytes": 21576,
+          "small_bin_bytes": 18560,
+          "compile_ms": 1197.99,
+          "run_ms": 3.904,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 780,
+            "cl100k": 780,
+            "bytes": 2237,
+            "lines": 81,
+            "file_count": 1
+          },
+          "bin_bytes": 16456,
+          "small_bin_bytes": null,
+          "compile_ms": 240.38,
+          "run_ms": 3.011,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 568,
+            "cl100k": 566,
+            "bytes": 1972,
+            "lines": 76,
+            "file_count": 1
+          },
+          "bin_bytes": 3923448,
+          "small_bin_bytes": null,
+          "compile_ms": 1033.04,
+          "run_ms": 5.683,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "14_bst_ops",
+      "dir": "14_bst_ops",
+      "category": "data-structures",
+      "description": "Binary Search Tree operations (insert, search, count, height, in-order traversal) in a scoped arena",
+      "features": [
+        "pointers",
+        "new",
+        "scope",
+        "recursion",
+        "structs"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 395,
+            "cl100k": 391,
+            "bytes": 1066,
+            "lines": 55,
+            "file_count": 1
+          },
+          "bin_bytes": 25632,
+          "small_bin_bytes": 18568,
+          "compile_ms": 1219.29,
+          "run_ms": 3.041,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 680,
+            "cl100k": 680,
+            "bytes": 2081,
+            "lines": 86,
+            "file_count": 1
+          },
+          "bin_bytes": 24680,
+          "small_bin_bytes": null,
+          "compile_ms": 513.38,
+          "run_ms": 5.519,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 592,
+            "cl100k": 590,
+            "bytes": 2214,
+            "lines": 85,
+            "file_count": 1
+          },
+          "bin_bytes": 3921008,
+          "small_bin_bytes": null,
+          "compile_ms": 793.77,
+          "run_ms": 6.845,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "15_grep_mini",
+      "dir": "15_grep_mini",
+      "category": "text",
+      "description": "Case-insensitive substring search reporting 1-based line numbers and match count",
+      "features": [
+        "read",
+        "lines",
+        "lower",
+        "slicing",
+        "enumerate"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 131,
+            "cl100k": 131,
+            "bytes": 397,
+            "lines": 16,
+            "file_count": 1
+          },
+          "bin_bytes": 21256,
+          "small_bin_bytes": 14464,
+          "compile_ms": 675.29,
+          "run_ms": 2.913,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 341,
+            "cl100k": 335,
+            "bytes": 1071,
+            "lines": 41,
+            "file_count": 1
+          },
+          "bin_bytes": 16456,
+          "small_bin_bytes": null,
+          "compile_ms": 322.34,
+          "run_ms": 3.173,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 162,
+            "cl100k": 159,
+            "bytes": 571,
+            "lines": 20,
+            "file_count": 1
+          },
+          "bin_bytes": 3915776,
+          "small_bin_bytes": null,
+          "compile_ms": 839.72,
+          "run_ms": 3.438,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "16_diff_lines",
+      "dir": "16_diff_lines",
+      "category": "text",
+      "description": "Line-set comparison between two files showing unique and shared lines",
+      "features": [
+        "map",
+        "in",
+        "sort",
+        "join",
+        "push"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 190,
+            "cl100k": 189,
+            "bytes": 553,
+            "lines": 26,
+            "file_count": 1
+          },
+          "bin_bytes": 21632,
+          "small_bin_bytes": 18560,
+          "compile_ms": 687.05,
+          "run_ms": 2.87,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 828,
+            "cl100k": 826,
+            "bytes": 2436,
+            "lines": 76,
+            "file_count": 1
+          },
+          "bin_bytes": 16584,
+          "small_bin_bytes": null,
+          "compile_ms": 190.53,
+          "run_ms": 2.8,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 314,
+            "cl100k": 313,
+            "bytes": 1050,
+            "lines": 36,
+            "file_count": 1
+          },
+          "bin_bytes": 3944176,
+          "small_bin_bytes": null,
+          "compile_ms": 1104.14,
+          "run_ms": 3.549,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "17_base64",
+      "dir": "17_base64",
+      "category": "encoding",
+      "description": "Base64 encoder and decoder with bitwise operations and roundtrip verification",
+      "features": [
+        "bitwise",
+        "bytes",
+        "push",
+        "str-conv",
+        "errors"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 616,
+            "cl100k": 616,
+            "bytes": 1416,
+            "lines": 57,
+            "file_count": 1
+          },
+          "bin_bytes": 21168,
+          "small_bin_bytes": 14464,
+          "compile_ms": 784.26,
+          "run_ms": 3.045,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 1091,
+            "cl100k": 1090,
+            "bytes": 2919,
+            "lines": 87,
+            "file_count": 1
+          },
+          "bin_bytes": 16432,
+          "small_bin_bytes": null,
+          "compile_ms": 277.46,
+          "run_ms": 3.142,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 894,
+            "cl100k": 895,
+            "bytes": 2525,
+            "lines": 79,
+            "file_count": 1
+          },
+          "bin_bytes": 3916976,
+          "small_bin_bytes": null,
+          "compile_ms": 406.51,
+          "run_ms": 4.348,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "18_ffi_haversine",
+      "dir": "18_ffi_haversine",
+      "category": "ffi",
+      "description": "Great-circle Haversine distance calculator using extern C FFI to libm (sin, cos, sqrt, atan2)",
+      "features": [
+        "extern-c",
+        "libm",
+        "structs",
+        "real",
+        "float-fmt"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 352,
+            "cl100k": 350,
+            "bytes": 841,
+            "lines": 38,
+            "file_count": 1
+          },
+          "bin_bytes": 21400,
+          "small_bin_bytes": 14464,
+          "compile_ms": 486.7,
+          "run_ms": 4.441,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 412,
+            "cl100k": 411,
+            "bytes": 1128,
+            "lines": 44,
+            "file_count": 1
+          },
+          "bin_bytes": 16400,
+          "small_bin_bytes": null,
+          "compile_ms": 127.43,
+          "run_ms": 1.498,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 451,
+            "cl100k": 449,
+            "bytes": 1258,
+            "lines": 47,
+            "file_count": 1
+          },
+          "bin_bytes": 3960296,
+          "small_bin_bytes": null,
+          "compile_ms": 334.71,
+          "run_ms": 4.963,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": false,
+        "ok": true,
+        "missing_absent": [],
+        "leaked": []
+      },
+      "ok": true
+    },
+    {
+      "name": "19_mod_math",
+      "dir": "19_mod_math",
+      "category": "modules",
+      "description": "Multi-file module composition (vec + stats_mod) with private helpers and tree-shaken unused symbols",
+      "features": [
+        "modules",
+        "use",
+        "qualified-access",
+        "tree-shaking",
+        "structs",
+        "real"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 461,
+            "cl100k": 460,
+            "bytes": 1113,
+            "lines": 53,
+            "file_count": 3
+          },
+          "bin_bytes": 21176,
+          "small_bin_bytes": 14464,
+          "compile_ms": 584.08,
+          "run_ms": 2.08,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 409,
+            "cl100k": 405,
+            "bytes": 1095,
+            "lines": 39,
+            "file_count": 1
+          },
+          "bin_bytes": 16240,
+          "small_bin_bytes": null,
+          "compile_ms": 108.05,
+          "run_ms": 4.203,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 446,
+            "cl100k": 445,
+            "bytes": 1203,
+            "lines": 48,
+            "file_count": 1
+          },
+          "bin_bytes": 3959960,
+          "small_bin_bytes": null,
+          "compile_ms": 402.88,
+          "run_ms": 2.53,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": true,
+        "ok": true,
+        "leaked": [],
+        "verified_absent": [
+          "cross_unused",
+          "UnusedVec3",
+          "harmonic_unused"
+        ],
+        "error": null
+      },
+      "ok": true
+    },
+    {
+      "name": "20_mod_pipeline",
+      "dir": "20_mod_pipeline",
+      "category": "modules",
+      "description": "Multi-file text pipeline importing norm and lib/fmt with scoped temporary arenas and finally hooks",
+      "features": [
+        "modules",
+        "subdir-use",
+        "scope",
+        "finally",
+        "tree-shaking",
+        "lower",
+        "split",
+        "join"
+      ],
+      "langs": {
+        "ak": {
+          "ok": true,
+          "tokens": {
+            "o200k": 212,
+            "cl100k": 210,
+            "bytes": 653,
+            "lines": 35,
+            "file_count": 3
+          },
+          "bin_bytes": 21248,
+          "small_bin_bytes": 14472,
+          "compile_ms": 673.59,
+          "run_ms": 1.641,
+          "error": null
+        },
+        "c": {
+          "ok": true,
+          "tokens": {
+            "o200k": 381,
+            "cl100k": 379,
+            "bytes": 1193,
+            "lines": 50,
+            "file_count": 1
+          },
+          "bin_bytes": 16464,
+          "small_bin_bytes": null,
+          "compile_ms": 100.9,
+          "run_ms": 3.721,
+          "error": null
+        },
+        "rs": {
+          "ok": true,
+          "tokens": {
+            "o200k": 216,
+            "cl100k": 213,
+            "bytes": 778,
+            "lines": 32,
+            "file_count": 1
+          },
+          "bin_bytes": 3915560,
+          "small_bin_bytes": null,
+          "compile_ms": 491.4,
+          "run_ms": 3.363,
+          "error": null
+        }
+      },
+      "tree_shake": {
+        "checked": true,
+        "ok": true,
+        "leaked": [],
+        "verified_absent": [
+          "reverse_unused",
+          "box_unused"
+        ],
+        "error": null
+      },
+      "ok": true
+    }
+  ]
+}

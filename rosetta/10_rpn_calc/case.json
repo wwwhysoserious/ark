@@ -1,0 +1,9 @@
+{
+  "name": "10_rpn_calc",
+  "category": "interpreters",
+  "description": "Reverse Polish Notation calculator with stack operations and error propagation",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["push", "split", "match", "errors", "swap", "long"]
+}

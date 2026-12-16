@@ -1,0 +1,3 @@
+c:     return add(1, 2);
+rs:     add(1, 2)
+ark: 	add(1, 2)

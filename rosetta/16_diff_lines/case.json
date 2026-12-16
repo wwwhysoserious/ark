@@ -1,0 +1,9 @@
+{
+  "name": "16_diff_lines",
+  "category": "text",
+  "description": "Line-set comparison between two files showing unique and shared lines",
+  "args": ["{case_dir}/a.txt", "{case_dir}/b.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["map", "in", "sort", "join", "push"]
+}

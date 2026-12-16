@@ -1,0 +1,9 @@
+error: expected `;`, found `n`
+ --> missing_semi.rs:2:14
+  |
+2 |     let n = 1
+  |              ^ help: add `;` here
+3 |     n
+  |     - unexpected token
+
+error: aborting due to 1 previous error

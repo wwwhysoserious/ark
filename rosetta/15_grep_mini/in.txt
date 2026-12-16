@@ -1,0 +1,8 @@
+Starting worker pool
+ERROR: failed to open socket
+Retrying connection in 5s
+Warning: high memory usage
+Fatal error during handshake
+Connection established
+Recovered from minor Error
+Shutdown complete

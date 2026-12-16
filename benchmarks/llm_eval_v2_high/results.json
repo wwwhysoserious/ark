@@ -1,0 +1,273 @@
+{
+  "meta": {
+    "model": "gemini-4-hydrogen-high",
+    "max_iters": 5,
+    "elapsed_sec": 84.95,
+    "spec_path": "spec/LLM_GUIDE.md",
+    "spec_tokens": {
+      "o200k": 1499,
+      "cl100k": 1496
+    },
+    "tasks": [
+      "rle",
+      "wordfreq",
+      "matrix",
+      "ini",
+      "stats"
+    ],
+    "langs": [
+      "ak"
+    ]
+  },
+  "results": [
+    {
+      "task": "rle",
+      "lang": "ak",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 272,
+        "cl100k": 272
+      },
+      "total_raw_tokens": {
+        "o200k": 277,
+        "cl100k": 277
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 272,
+        "cl100k": 272
+      },
+      "binary_bytes": 17160,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 37.69,
+          "code_tokens": {
+            "o200k": 272,
+            "cl100k": 272
+          },
+          "raw_tokens": {
+            "o200k": 277,
+            "cl100k": 277
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "5A3B2C7D1E9F2G1H10I2J 21 OK\n",
+          "code": "fn encode(s str) str\n out = \"\"\n i long = 0\n while i < s.len\n  j = i + 1\n  while j < s.len and s[j] == s[i]\n   j++\n  cnt = j - i\n  ch = s[i..i+1]\n  out += \"{cnt}{ch}\"\n  i = j\n out\n\nfn decode(s str) str\n buf []byte\n i long = 0\n while i < s.len\n  cnt long = 0\n  while i < s.len and digit(s[i])\n   cnt = cnt * 10 + long(s[i]) - long('0')\n   i++\n  if i < s.len\n   c = s[i]\n   while cnt > 0\n    buf.push(c)\n    cnt--\n   i++\n str(buf)\n\nif args.len < 2\n err \"missing input file\"\norig = read(args[1])?\nwhile orig.len > 0 and (orig[orig.len - 1] == '\\r' or orig[orig.len - 1] == '\\n')\n orig = orig[..orig.len - 1]\nenc = encode(orig)\ndec = decode(enc)\nstatus = \"OK\" if dec == orig else \"FAIL\"\nprint \"{enc} {enc.len} {status}\"\n"
+        }
+      ]
+    },
+    {
+      "task": "wordfreq",
+      "lang": "ak",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 183,
+        "cl100k": 182
+      },
+      "total_raw_tokens": {
+        "o200k": 188,
+        "cl100k": 187
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 183,
+        "cl100k": 182
+      },
+      "binary_bytes": 21288,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 46.3,
+          "code_tokens": {
+            "o200k": 183,
+            "cl100k": 182
+          },
+          "raw_tokens": {
+            "o200k": 188,
+            "cl100k": 187
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "alpha 5\n123 4\nbeta 4\ndelta 3\ngamma 3\n",
+          "code": "type Pair\n k str\n v int\nfn cmp a, b = a.v > b.v or (a.v == b.v and a.k < b.k)\nif args.len < 2\n err \"usage\"\ns = read(args[1])?.lower\nm map[str]int\nstart long = -1\nfor i in s.len\n if word(s[i])\n  if start < 0\n   start = i\n else\n  if start >= 0\n   m[s[start..i]] += 1\n   start = -1\nif start >= 0\n m[s[start..]] += 1\nout []Pair\nfor k, v in m\n out.push(Pair{k: k, v: v})\nout.sort(cmp)\nfor idx, p in out\n if idx >= 5\n  break\n print \"{p.k} {p.v}\"\n"
+        }
+      ]
+    },
+    {
+      "task": "matrix",
+      "lang": "ak",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 252,
+        "cl100k": 252
+      },
+      "total_raw_tokens": {
+        "o200k": 257,
+        "cl100k": 257
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 252,
+        "cl100k": 252
+      },
+      "binary_bytes": 21440,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 51.84,
+          "code_tokens": {
+            "o200k": 252,
+            "cl100k": 252
+          },
+          "raw_tokens": {
+            "o200k": 257,
+            "cl100k": 257
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "-7 -3 11 -16\n18 16 5 18\n24 17 1 -10\n-5 13 -10 6\ntrace=16\n",
+          "code": "if args.len < 2\n err \"missing input file\"\nls = read(args[1])?.lines\nif ls.len < 1\n err \"empty input\"\nn = long(ls[0].trim)?\nif n < 1 or n > 64\n err \"invalid N\"\nif ls.len < n + 1\n err \"unexpected EOF\"\nsz = n * n\nm = new [sz]long\nfor i in n\n row = ls[i + 1].trim.split(\"\")\n if row.len < n\n  err \"invalid row\"\n for j in n\n  m[i * n + j] = long(row[j])?\np = new [sz]long\nfor i in n\n for j in n\n  acc long = 0\n  for k in n\n   acc += m[i * n + k] * m[k * n + j]\n  p[i * n + j] = acc\ntrace long = 0\nfor i in n\n trace += p[i * n + i]\nfor i in n\n parts []str\n for j in n\n  parts.push(str(p[i * n + j]))\n print join(parts, \" \")\nprint \"trace={trace}\"\n"
+        }
+      ]
+    },
+    {
+      "task": "ini",
+      "lang": "ak",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 233,
+        "cl100k": 233
+      },
+      "total_raw_tokens": {
+        "o200k": 238,
+        "cl100k": 238
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 233,
+        "cl100k": 233
+      },
+      "binary_bytes": 21280,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 44.04,
+          "code_tokens": {
+            "o200k": 233,
+            "cl100k": 233
+          },
+          "raw_tokens": {
+            "o200k": 238,
+            "cl100k": 238
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "server.host=127.0.0.1\nserver.port=9090\nserver.timeout=MISSING\nauth.token=abc=def=123\nauth.enabled=true\ncache.size=MISSING\n",
+          "code": "if args.len < 3\n err \"usage\"\ncfg map[str]str\nsec = \"\"\nfor raw in read(args[1])?.lines\n line = raw.trim\n if line.len == 0\n  continue\n if line[0] == '#'\n  continue\n if line.len >= 2 and line[0] == '[' and line[line.len - 1] == ']'\n  sec = line[1..line.len - 1].trim\n  continue\n for i in line.len\n  if line[i] == '='\n   key = \"\"\n   if i > 0\n    key = line[..i].trim\n   val = \"\"\n   if i + 1 < line.len\n    val = line[i + 1..].trim\n   full = \"{sec}.{key}\"\n   cfg[full] = val\n   break\nfor raw in read(args[2])?.lines\n q = raw.trim\n if q.len == 0\n  continue\n if q in cfg\n  v = cfg[q]\n  print \"{q}={v}\"\n else\n  print \"{q}=MISSING\"\n"
+        }
+      ]
+    },
+    {
+      "task": "stats",
+      "lang": "ak",
+      "pass_at_1": false,
+      "passed": true,
+      "iters": 2,
+      "total_output_tokens": {
+        "o200k": 388,
+        "cl100k": 388
+      },
+      "total_raw_tokens": {
+        "o200k": 398,
+        "cl100k": 398
+      },
+      "total_error_tokens": {
+        "o200k": 31,
+        "cl100k": 31
+      },
+      "final_code_tokens": {
+        "o200k": 194,
+        "cl100k": 194
+      },
+      "binary_bytes": 17408,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "compile_error",
+          "llm_sec": 27.54,
+          "code_tokens": {
+            "o200k": 194,
+            "cl100k": 194
+          },
+          "raw_tokens": {
+            "o200k": 199,
+            "cl100k": 199
+          },
+          "error_tokens": {
+            "o200k": 31,
+            "cl100k": 31
+          },
+          "error": "E2@2:6 want int or str got [1]str\nE2@11:6 want int or str got [1]str",
+          "code": "if args.len < 2\n err [\"missing input file\"]\nxs []real\nfor l in read(args[1])?.lines\n t = l.trim\n if t.len == 0\n  continue\n val = real(t)?\n xs.push(val)\nif xs.len == 0\n err [\"empty input\"]\nsort(xs)\nn = xs.len\nmin_v = xs[0]\nmax_v = xs[n - 1]\nsum = 0.0\nfor x in xs\n sum += x\nmean = sum / real(n)\nmed = 0.0\nif n % 2 == 1\n med = xs[n / 2]\nelse\n med = (xs[n / 2 - 1] + xs[n / 2]) / 2.0\nprint \"n={n} min={min_v:.2} max={max_v:.2} mean={mean:.2} median={med:.2}\"\n"
+        },
+        {
+          "iter": 2,
+          "stage": "passed",
+          "llm_sec": 9.59,
+          "code_tokens": {
+            "o200k": 194,
+            "cl100k": 194
+          },
+          "raw_tokens": {
+            "o200k": 199,
+            "cl100k": 199
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "n=10 min=-3.50 max=18.50 mean=5.50 median=5.00\n",
+          "code": "if args.len < 2\n err \"missing input file\"\nxs []real\nfor l in read(args[1])?.lines\n t = l.trim\n if t.len == 0\n  continue\n val = real(t)?\n xs.push(val)\nif xs.len == 0\n err \"empty input\"\nsort(xs)\nn = xs.len\nmin_v = xs[0]\nmax_v = xs[n - 1]\nsum = 0.0\nfor x in xs\n sum += x\nmean = sum / real(n)\nmed = 0.0\nif n % 2 == 1\n med = xs[n / 2]\nelse\n med = (xs[n / 2 - 1] + xs[n / 2]) / 2.0\nprint \"n={n} min={min_v:.2} max={max_v:.2} mean={mean:.2} median={med:.2}\"\n"
+        }
+      ]
+    }
+  ]
+}

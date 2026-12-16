@@ -1,0 +1,10 @@
+{
+  "name": "06_stats",
+  "category": "math",
+  "description": "Descriptive statistics (count, min, max, mean, median, population stddev via libm sqrt)",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "c_libs": ["m"],
+  "features": ["real", "sort", "extern-c", "libm", "float-fmt"]
+}

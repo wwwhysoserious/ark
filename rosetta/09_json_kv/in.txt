@@ -1,0 +1,8 @@
+{
+  "name": "ark",
+  "version": 2,
+  "offset": -42,
+  "fast": true,
+  "legacy": false,
+  "big": 9000000000
+}

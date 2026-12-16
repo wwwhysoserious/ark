@@ -1,0 +1,2 @@
+# iter10 (metric B: core spec lines)
+core/*.ak spec lines cut to signature + at most 3 words (the prose contracts were 55% of spec tokens; semantics = same-named libc/Rust std function). `alnum` (2 tokens) renamed `word` (1 token); gate added: every core name must be 1 token. B vs Rust 25.3% -> 32.3%. A: -1 token. The earlier prose specs are kept in iterations/iter9/core so rows iter4-9 are still computed with them.

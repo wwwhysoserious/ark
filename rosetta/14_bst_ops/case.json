@@ -1,0 +1,9 @@
+{
+  "name": "14_bst_ops",
+  "category": "data-structures",
+  "description": "Binary Search Tree operations (insert, search, count, height, in-order traversal) in a scoped arena",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["pointers", "new", "scope", "recursion", "structs"]
+}

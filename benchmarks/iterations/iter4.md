@@ -1,0 +1,4 @@
+# iter4 - aggressive bundle 1 (snapshot: iterations/iter4/*.ak)
+Baselines rewritten first (C and Rust to the most compact reasonable idiom, compiled with gcc / rustc 1.93.1) and 3 pure-logic cases added (expr, fib, json), so iter3 is re-measured against the NEW baselines (A vs Rust 16.7%).
+Levers: implicit return; params and return types inferred (implicit generics); structs by reference (no `&`/`*`); truthiness; `x or= e`; multi-assignment; `?` and `else` fallback; `args` global (no `main` params, `main` implicit-fallible); comprehensions `[e for i, v in xs]`; `a[..n].upper` method chains (UFCS); `err "msg"`; default arena (`new [n]T` without `in a`); implicit integer narrowing; `u` literal suffix; `c in "+-"`; `match` as expression; `else` fallback value; `print` instead of `say`; `use` dropped for the core prelude.
+Result: see the Iterations table in benchmarks/RESULTS.md (A vs C 43.3%, vs Rust 37.7%, 8 cases).

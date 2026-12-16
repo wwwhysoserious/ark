@@ -1,0 +1,7 @@
+missing_semi.c: In function ‘f’:
+missing_semi.c:3:5: error: expected ‘,’ or ‘;’ before ‘return’
+    3 |     return n;
+      |     ^~~~~~
+missing_semi.c:2:9: warning: unused variable ‘n’ [-Wunused-variable]
+    2 |     int n = 1
+      |         ^

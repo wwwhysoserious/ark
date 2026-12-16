@@ -1,0 +1,8 @@
+2026-12-16T10:00:01Z INFO auth user login ok
+2026-12-16T10:00:02Z WARN api latency above threshold
+2026-12-16T10:00:03Z ERROR db connection refused
+2026-12-16T10:00:04Z INFO cache hit ratio normal
+2026-12-16T10:00:05Z WARN auth token near expiry
+2026-12-16T10:00:06Z ERROR api upstream timeout
+2026-12-16T10:00:07Z ERROR db deadlock detected
+2026-12-16T10:00:08Z INFO api request completed

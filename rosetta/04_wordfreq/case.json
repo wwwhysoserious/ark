@@ -1,0 +1,9 @@
+{
+  "name": "04_wordfreq",
+  "category": "text",
+  "description": "Case-insensitive word frequency counter with top-5 sorted output",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["lower", "word", "map", "sort-cmp", "structs", "push"]
+}

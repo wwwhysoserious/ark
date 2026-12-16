@@ -1,0 +1,3 @@
+c:     int n = 1;
+rs:     let n = 1;
+ark: 	n = 1

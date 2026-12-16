@@ -1,0 +1,9 @@
+{
+  "name": "12_bfs_graph",
+  "category": "graphs",
+  "description": "Breadth-First Search shortest path and path reconstruction on a directed graph",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["nested-slices", "queue", "push", "new-slice", "join"]
+}

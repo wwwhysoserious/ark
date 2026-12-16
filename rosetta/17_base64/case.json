@@ -1,0 +1,9 @@
+{
+  "name": "17_base64",
+  "category": "encoding",
+  "description": "Base64 encoder and decoder with bitwise operations and roundtrip verification",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["bitwise", "bytes", "push", "str-conv", "errors"]
+}

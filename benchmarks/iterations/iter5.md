@@ -1,0 +1,3 @@
+# iter5 (snapshot: iterations/iter5/*.ak)
+Levers added: top-level statements are the program (no `fn main`); one-simple-statement inline bodies (`if p < min ret v`, `if x continue`); Python-style ternary `a if c else b` (drops `then`); `sorted(a)` in core (Rust has `is_sorted`, so the Rust baseline uses it too); global state instead of threading a parameter; bitwise operators bind tighter than comparison and looser than `+` (`i + 1 & mask`, same order as Rust); keywords renamed so they cost 1 token at line start too (`later`->`finally`, `arena`->`scope`, `ext`->`extern`, `loop`->bare `for`).
+Result: A vs C 46.6%, vs Rust 41.3% (8 cases); 5 original cases vs Rust 40.0%.

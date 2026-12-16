@@ -1,0 +1,716 @@
+{
+  "meta": {
+    "model": "gemini-4-hydrogen-low",
+    "max_iters": 5,
+    "elapsed_sec": 49.88,
+    "spec_path": "spec/LLM_GUIDE.md",
+    "spec_tokens": {
+      "o200k": 1499,
+      "cl100k": 1496
+    },
+    "tasks": [
+      "rle",
+      "wordfreq",
+      "matrix",
+      "ini",
+      "stats"
+    ],
+    "langs": [
+      "c",
+      "rs",
+      "ak"
+    ]
+  },
+  "results": [
+    {
+      "task": "rle",
+      "lang": "c",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 961,
+        "cl100k": 961
+      },
+      "total_raw_tokens": {
+        "o200k": 966,
+        "cl100k": 966
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 961,
+        "cl100k": 961
+      },
+      "binary_bytes": 16496,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 11.87,
+          "code_tokens": {
+            "o200k": 961,
+            "cl100k": 961
+          },
+          "raw_tokens": {
+            "o200k": 966,
+            "cl100k": 966
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "5A3B2C7D1E9F2G1H10I2J 21 OK\n",
+          "code": "#include <ctype.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstatic char *read_line_from_file(const char *path, size_t *out_len) {\n    FILE *fp = fopen(path, \"rb\");\n    if (!fp) {\n        return NULL;\n    }\n\n    size_t cap = 256;\n    size_t len = 0;\n    char *buf = malloc(cap);\n    if (!buf) {\n        fclose(fp);\n        return NULL;\n    }\n\n    int c;\n    while ((c = fgetc(fp)) != EOF) {\n        if (c == '\\r' || c == '\\n') {\n            break;\n        }\n        if (len + 1 >= cap) {\n            cap *= 2;\n            char *tmp = realloc(buf, cap);\n            if (!tmp) {\n                free(buf);\n                fclose(fp);\n                return NULL;\n            }\n            buf = tmp;\n        }\n        buf[len++] = (char)c;\n    }\n    buf[len] = '\\0';\n    fclose(fp);\n\n    if (out_len) {\n        *out_len = len;\n    }\n    return buf;\n}\n\nstatic char *rle_encode(const char *input, size_t len, size_t *out_len) {\n    size_t cap = len * 2 + 16;\n    char *out = malloc(cap);\n    if (!out) {\n        return NULL;\n    }\n\n    size_t pos = 0;\n    size_t i = 0;\n    while (i < len) {\n        char ch = input[i];\n        size_t count = 1;\n        while (i + count < len && input[i + count] == ch) {\n            count++;\n        }\n\n        if (pos + 32 >= cap) {\n            cap = (cap + 32) * 2;\n            char *tmp = realloc(out, cap);\n            if (!tmp) {\n                free(out);\n                return NULL;\n            }\n            out = tmp;\n        }\n\n        int written = snprintf(out + pos, cap - pos, \"%zu%c\", count, ch);\n        if (written < 0) {\n            free(out);\n            return NULL;\n        }\n        pos += (size_t)written;\n        i += count;\n    }\n\n    out[pos] = '\\0';\n    if (out_len) {\n        *out_len = pos;\n    }\n    return out;\n}\n\nstatic char *rle_decode(const char *encoded, size_t enc_len) {\n    size_t cap = enc_len + 16;\n    char *out = malloc(cap);\n    if (!out) {\n        return NULL;\n    }\n\n    size_t pos = 0;\n    size_t i = 0;\n    while (i < enc_len) {\n        size_t count = 0;\n        while (i < enc_len && isdigit((unsigned char)encoded[i])) {\n            count = count * 10 + (size_t)(encoded[i] - '0');\n            i++;\n        }\n        if (i >= enc_len) {\n            free(out);\n            return NULL;\n        }\n        char ch = encoded[i++];\n\n        if (pos + count + 1 > cap) {\n            while (pos + count + 1 > cap) {\n                cap *= 2;\n            }\n            char *tmp = realloc(out, cap);\n            if (!tmp) {\n                free(out);\n                return NULL;\n            }\n            out = tmp;\n        }\n\n        memset(out + pos, ch, count);\n        pos += count;\n    }\n\n    out[pos] = '\\0';\n    return out;\n}\n\nint main(int argc, char **argv) {\n    if (argc < 2) {\n        fprintf(stderr, \"Usage: %s <input_file>\\n\", argv[0]);\n        return 1;\n    }\n\n    size_t orig_len = 0;\n    char *orig = read_line_from_file(argv[1], &orig_len);\n    if (!orig) {\n        fprintf(stderr, \"Error reading file: %s\\n\", argv[1]);\n        return 1;\n    }\n\n    size_t enc_len = 0;\n    char *encoded = rle_encode(orig, orig_len, &enc_len);\n    if (!encoded) {\n        free(orig);\n        return 1;\n    }\n\n    char *decoded = rle_decode(encoded, enc_len);\n    const char *status = (decoded && strcmp(orig, decoded) == 0) ? \"OK\" : \"FAIL\";\n\n    printf(\"%s %zu %s\\n\", encoded, enc_len, status);\n\n    free(decoded);\n    free(encoded);\n    free(orig);\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "task": "rle",
+      "lang": "rs",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 426,
+        "cl100k": 425
+      },
+      "total_raw_tokens": {
+        "o200k": 431,
+        "cl100k": 430
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 426,
+        "cl100k": 425
+      },
+      "binary_bytes": 3907744,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 9.59,
+          "code_tokens": {
+            "o200k": 426,
+            "cl100k": 425
+          },
+          "raw_tokens": {
+            "o200k": 431,
+            "cl100k": 430
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "5A3B2C7D1E9F2G1H10I2J 21 OK\n",
+          "code": "use std::env;\nuse std::fs;\nuse std::process;\n\nfn rle_encode(input: &str) -> String {\n    let bytes = input.as_bytes();\n    if bytes.is_empty() {\n        return String::new();\n    }\n\n    let mut out = String::new();\n    let mut prev = bytes[0];\n    let mut count: usize = 1;\n\n    for &b in &bytes[1..] {\n        if b == prev {\n            count += 1;\n        } else {\n            out.push_str(&count.to_string());\n            out.push(prev as char);\n            prev = b;\n            count = 1;\n        }\n    }\n    out.push_str(&count.to_string());\n    out.push(prev as char);\n    out\n}\n\nfn rle_decode(encoded: &str) -> String {\n    let mut out = String::new();\n    let mut count: usize = 0;\n\n    for &b in encoded.as_bytes() {\n        if b.is_ascii_digit() {\n            count = count * 10 + (b - b'0') as usize;\n        } else {\n            for _ in 0..count {\n                out.push(b as char);\n            }\n            count = 0;\n        }\n    }\n    out\n}\n\nfn main() {\n    let args: Vec<String> = env::args().collect();\n    if args.len() < 2 {\n        eprintln!(\"Usage: {} <input_file>\", args[0]);\n        process::exit(1);\n    }\n\n    let content = fs::read_to_string(&args[1]).unwrap_or_else(|e| {\n        eprintln!(\"Error reading {}: {}\", args[1], e);\n        process::exit(1);\n    });\n\n    let input = content.trim_end_matches(&['\\r', '\\n'][..]);\n    let encoded = rle_encode(input);\n    let decoded = rle_decode(&encoded);\n    let status = if decoded == input { \"OK\" } else { \"FAIL\" };\n\n    println!(\"{} {} {}\", encoded, encoded.len(), status);\n}\n"
+        }
+      ]
+    },
+    {
+      "task": "rle",
+      "lang": "ak",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 180,
+        "cl100k": 180
+      },
+      "total_raw_tokens": {
+        "o200k": 185,
+        "cl100k": 185
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 180,
+        "cl100k": 180
+      },
+      "binary_bytes": 17184,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 12.71,
+          "code_tokens": {
+            "o200k": 180,
+            "cl100k": 180
+          },
+          "raw_tokens": {
+            "o200k": 185,
+            "cl100k": 185
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "5A3B2C7D1E9F2G1H10I2J 21 OK\n",
+          "code": "s = read(args[1])?.trim\nenc = \"\"\ni long = 0\nwhile i < s.len\n c = s[i]\n j = i + 1\n while j < s.len and s[j] == c\n  j += 1\n enc += \"{j - i}{s[i..i+1]}\"\n i = j\ndec []byte\ni = 0\nwhile i < enc.len\n n = 0\n while i < enc.len and digit(enc[i])\n  n = n * 10 + int(enc[i] - '0')\n  i += 1\n if i < enc.len\n  ch = enc[i]\n  i += 1\n  for k in n\n   dec.push(ch)\nstatus = \"OK\" if str(dec) == s else \"FAIL\"\nprint \"{enc} {enc.len} {status}\"\n"
+        }
+      ]
+    },
+    {
+      "task": "wordfreq",
+      "lang": "c",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 1489,
+        "cl100k": 1464
+      },
+      "total_raw_tokens": {
+        "o200k": 1494,
+        "cl100k": 1469
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 1489,
+        "cl100k": 1464
+      },
+      "binary_bytes": 16768,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 13.53,
+          "code_tokens": {
+            "o200k": 1489,
+            "cl100k": 1464
+          },
+          "raw_tokens": {
+            "o200k": 1494,
+            "cl100k": 1469
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "alpha 5\n123 4\nbeta 4\ndelta 3\ngamma 3\n",
+          "code": "#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char *word;\n    size_t len;\n    size_t count;\n    uint64_t hash;\n} Entry;\n\ntypedef struct {\n    Entry *buckets;\n    size_t cap;\n    size_t size;\n} HashTable;\n\nstatic inline int is_ascii_alnum(unsigned char c) {\n    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');\n}\n\nstatic inline char to_ascii_lower(unsigned char c) {\n    return (c >= 'A' && c <= 'Z') ? (char)(c + ('a' - 'A')) : (char)c;\n}\n\nstatic uint64_t fnv1a_hash(const char *s, size_t len) {\n    uint64_t h = 14695981039346656037ULL;\n    for (size_t i = 0; i < len; i++) {\n        h ^= (unsigned char)s[i];\n        h *= 1099511628211ULL;\n    }\n    return h;\n}\n\nstatic void ht_init(HashTable *ht, size_t initial_cap) {\n    ht->cap = initial_cap;\n    ht->size = 0;\n    ht->buckets = (Entry *)calloc(ht->cap, sizeof(Entry));\n    if (!ht->buckets) {\n        fprintf(stderr, \"Out of memory\\n\");\n        exit(1);\n    }\n}\n\nstatic void ht_resize(HashTable *ht, size_t new_cap) {\n    Entry *new_buckets = (Entry *)calloc(new_cap, sizeof(Entry));\n    if (!new_buckets) {\n        fprintf(stderr, \"Out of memory\\n\");\n        exit(1);\n    }\n    size_t mask = new_cap - 1;\n    for (size_t i = 0; i < ht->cap; i++) {\n        if (ht->buckets[i].word != NULL) {\n            size_t idx = (size_t)(ht->buckets[i].hash & mask);\n            while (new_buckets[idx].word != NULL) {\n                idx = (idx + 1) & mask;\n            }\n            new_buckets[idx] = ht->buckets[i];\n        }\n    }\n    free(ht->buckets);\n    ht->buckets = new_buckets;\n    ht->cap = new_cap;\n}\n\nstatic void ht_insert(HashTable *ht, const char *word, size_t len) {\n    if ((ht->size + 1) * 2 > ht->cap) {\n        ht_resize(ht, ht->cap * 2);\n    }\n    uint64_t h = fnv1a_hash(word, len);\n    size_t mask = ht->cap - 1;\n    size_t idx = (size_t)(h & mask);\n    while (ht->buckets[idx].word != NULL) {\n        if (ht->buckets[idx].hash == h &&\n            ht->buckets[idx].len == len &&\n            memcmp(ht->buckets[idx].word, word, len) == 0) {\n            ht->buckets[idx].count++;\n            return;\n        }\n        idx = (idx + 1) & mask;\n    }\n    char *copy = (char *)malloc(len + 1);\n    if (!copy) {\n        fprintf(stderr, \"Out of memory\\n\");\n        exit(1);\n    }\n    memcpy(copy, word, len);\n    copy[len] = '\\0';\n    ht->buckets[idx].word = copy;\n    ht->buckets[idx].len = len;\n    ht->buckets[idx].count = 1;\n    ht->buckets[idx].hash = h;\n    ht->size++;\n}\n\nstatic int cmp_entries(const void *pa, const void *pb) {\n    const Entry *a = *(const Entry *const *)pa;\n    const Entry *b = *(const Entry *const *)pb;\n    if (a->count > b->count) return -1;\n    if (a->count < b->count) return 1;\n    return strcmp(a->word, b->word);\n}\n\nint main(int argc, char **argv) {\n    if (argc < 2) {\n        fprintf(stderr, \"Usage: %s <file>\\n\", argc > 0 ? argv[0] : \"wordfreq\");\n        return 1;\n    }\n\n    FILE *fp = fopen(argv[1], \"rb\");\n    if (!fp) {\n        perror(\"fopen\");\n        return 1;\n    }\n\n    HashTable ht;\n    ht_init(&ht, 1024);\n\n    size_t word_cap = 256;\n    size_t word_len = 0;\n    char *word_buf = (char *)malloc(word_cap);\n    if (!word_buf) {\n        fprintf(stderr, \"Out of memory\\n\");\n        fclose(fp);\n        return 1;\n    }\n\n    unsigned char read_buf[65536];\n    size_t n;\n    while ((n = fread(read_buf, 1, sizeof(read_buf), fp)) > 0) {\n        for (size_t i = 0; i < n; i++) {\n            unsigned char c = read_buf[i];\n            if (is_ascii_alnum(c)) {\n                if (word_len == word_cap) {\n                    word_cap *= 2;\n                    char *tmp = (char *)realloc(word_buf, word_cap);\n                    if (!tmp) {\n                        fprintf(stderr, \"Out of memory\\n\");\n                        free(word_buf);\n                        fclose(fp);\n                        return 1;\n                    }\n                    word_buf = tmp;\n                }\n                word_buf[word_len++] = to_ascii_lower(c);\n            } else if (word_len > 0) {\n                ht_insert(&ht, word_buf, word_len);\n                word_len = 0;\n            }\n        }\n    }\n    if (word_len > 0) {\n        ht_insert(&ht, word_buf, word_len);\n    }\n\n    free(word_buf);\n    fclose(fp);\n\n    if (ht.size > 0) {\n        Entry **items = (Entry **)malloc(ht.size * sizeof(Entry *));\n        if (!items) {\n            fprintf(stderr, \"Out of memory\\n\");\n            return 1;\n        }\n        size_t j = 0;\n        for (size_t i = 0; i < ht.cap; i++) {\n            if (ht.buckets[i].word != NULL) {\n                items[j++] = &ht.buckets[i];\n            }\n        }\n        qsort(items, ht.size, sizeof(Entry *), cmp_entries);\n        size_t limit = ht.size < 5 ? ht.size : 5;\n        for (size_t i = 0; i < limit; i++) {\n            printf(\"%s %zu\\n\", items[i]->word, items[i]->count);\n        }\n        free(items);\n    }\n\n    for (size_t i = 0; i < ht.cap; i++) {\n        free(ht.buckets[i].word);\n    }\n    free(ht.buckets);\n\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "task": "wordfreq",
+      "lang": "rs",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 304,
+        "cl100k": 300
+      },
+      "total_raw_tokens": {
+        "o200k": 309,
+        "cl100k": 305
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 304,
+        "cl100k": 300
+      },
+      "binary_bytes": 3939480,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 7.95,
+          "code_tokens": {
+            "o200k": 304,
+            "cl100k": 300
+          },
+          "raw_tokens": {
+            "o200k": 309,
+            "cl100k": 305
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "alpha 5\n123 4\nbeta 4\ndelta 3\ngamma 3\n",
+          "code": "use std::collections::HashMap;\nuse std::env;\nuse std::fs;\nuse std::process;\n\nfn main() {\n    let path = match env::args().nth(1) {\n        Some(p) => p,\n        None => process::exit(1),\n    };\n\n    let data = match fs::read(&path) {\n        Ok(d) => d,\n        Err(_) => process::exit(1),\n    };\n\n    let mut counts: HashMap<Vec<u8>, usize> = HashMap::new();\n    let mut current = Vec::new();\n\n    for &b in &data {\n        if b.is_ascii_alphanumeric() {\n            current.push(b.to_ascii_lowercase());\n        } else if !current.is_empty() {\n            *counts.entry(std::mem::take(&mut current)).or_insert(0) += 1;\n        }\n    }\n    if !current.is_empty() {\n        *counts.entry(current).or_insert(0) += 1;\n    }\n\n    let mut items: Vec<(Vec<u8>, usize)> = counts.into_iter().collect();\n    items.sort_unstable_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));\n\n    for (word, count) in items.into_iter().take(5) {\n        let s = std::str::from_utf8(&word).unwrap();\n        println!(\"{} {}\", s, count);\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "task": "wordfreq",
+      "lang": "ak",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 176,
+        "cl100k": 175
+      },
+      "total_raw_tokens": {
+        "o200k": 181,
+        "cl100k": 180
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 176,
+        "cl100k": 175
+      },
+      "binary_bytes": 21264,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 8.91,
+          "code_tokens": {
+            "o200k": 176,
+            "cl100k": 175
+          },
+          "raw_tokens": {
+            "o200k": 181,
+            "cl100k": 180
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "alpha 5\n123 4\nbeta 4\ndelta 3\ngamma 3\n",
+          "code": "type Pair\n k str\n v int\nfn cmp a, b = a.v > b.v or (a.v == b.v and a.k < b.k)\ns = read(args[1])?.lower\nm map[str]int\ni = 0\nn = s.len\nwhile i < n\n while i < n and not word(s[i])\n  i++\n if i < n\n  j = i\n  while j < n and word(s[j])\n   j++\n  m[s[i..j]] += 1\n  i = j\nout []Pair\nfor k, v in m out.push(Pair{k: k, v: v})\nout.sort(cmp)\nlimit = 5 if out.len > 5 else out.len\nfor idx in limit\n p = out[idx]\n print \"{p.k} {p.v}\"\n"
+        }
+      ]
+    },
+    {
+      "task": "matrix",
+      "lang": "c",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 409,
+        "cl100k": 407
+      },
+      "total_raw_tokens": {
+        "o200k": 414,
+        "cl100k": 412
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 409,
+        "cl100k": 407
+      },
+      "binary_bytes": 16232,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 7.28,
+          "code_tokens": {
+            "o200k": 409,
+            "cl100k": 407
+          },
+          "raw_tokens": {
+            "o200k": 414,
+            "cl100k": 412
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "-7 -3 11 -16\n18 16 5 18\n24 17 1 -10\n-5 13 -10 6\ntrace=16\n",
+          "code": "#include <inttypes.h>\n#include <stdint.h>\n#include <stdio.h>\n\nint main(int argc, char *argv[]) {\n    if (argc < 2) {\n        return 1;\n    }\n\n    FILE *fp = fopen(argv[1], \"r\");\n    if (!fp) {\n        return 1;\n    }\n\n    int n = 0;\n    if (fscanf(fp, \"%d\", &n) != 1 || n < 1 || n > 64) {\n        fclose(fp);\n        return 1;\n    }\n\n    int64_t m[64][64];\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (fscanf(fp, \"%\" SCNd64, &m[i][j]) != 1) {\n                fclose(fp);\n                return 1;\n            }\n        }\n    }\n    fclose(fp);\n\n    int64_t p[64][64];\n    int64_t trace = 0;\n\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            int64_t sum = 0;\n            for (int k = 0; k < n; k++) {\n                sum += m[i][k] * m[k][j];\n            }\n            p[i][j] = sum;\n            if (i == j) {\n                trace += sum;\n            }\n        }\n    }\n\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            if (j > 0) {\n                putchar(' ');\n            }\n            printf(\"%\" PRId64, p[i][j]);\n        }\n        putchar('\\n');\n    }\n    printf(\"trace=%\" PRId64 \"\\n\", trace);\n\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "task": "matrix",
+      "lang": "rs",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 379,
+        "cl100k": 376
+      },
+      "total_raw_tokens": {
+        "o200k": 384,
+        "cl100k": 381
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 379,
+        "cl100k": 376
+      },
+      "binary_bytes": 3916384,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 6.95,
+          "code_tokens": {
+            "o200k": 379,
+            "cl100k": 376
+          },
+          "raw_tokens": {
+            "o200k": 384,
+            "cl100k": 381
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "-7 -3 11 -16\n18 16 5 18\n24 17 1 -10\n-5 13 -10 6\ntrace=16\n",
+          "code": "use std::env;\nuse std::fs;\nuse std::io::{self, BufWriter, Write};\n\nfn main() {\n    let path = env::args().nth(1).expect(\"Usage: prog <input_file>\");\n    let content = fs::read_to_string(&path).expect(\"Failed to read input file\");\n    let mut iter = content.split_whitespace();\n\n    let n: usize = iter\n        .next()\n        .expect(\"Missing matrix size N\")\n        .parse()\n        .expect(\"Invalid matrix size N\");\n\n    let mut m = Vec::with_capacity(n * n);\n    for _ in 0..(n * n) {\n        let val: i64 = iter\n            .next()\n            .expect(\"Insufficient matrix elements\")\n            .parse()\n            .expect(\"Invalid integer element\");\n        m.push(val);\n    }\n\n    let mut p = vec![0i64; n * n];\n    for i in 0..n {\n        for k in 0..n {\n            let mik = m[i * n + k];\n            for j in 0..n {\n                p[i * n + j] += mik * m[k * n + j];\n            }\n        }\n    }\n\n    let trace: i64 = (0..n).map(|i| p[i * n + i]).sum();\n\n    let stdout = io::stdout();\n    let mut out = BufWriter::new(stdout.lock());\n    for i in 0..n {\n        for j in 0..n {\n            if j > 0 {\n                write!(out, \" \").unwrap();\n            }\n            write!(out, \"{}\", p[i * n + j]).unwrap();\n        }\n        writeln!(out).unwrap();\n    }\n    writeln!(out, \"trace={}\", trace).unwrap();\n}\n"
+        }
+      ]
+    },
+    {
+      "task": "matrix",
+      "lang": "ak",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 144,
+        "cl100k": 145
+      },
+      "total_raw_tokens": {
+        "o200k": 149,
+        "cl100k": 150
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 144,
+        "cl100k": 145
+      },
+      "binary_bytes": 21320,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 8.46,
+          "code_tokens": {
+            "o200k": 144,
+            "cl100k": 145
+          },
+          "raw_tokens": {
+            "o200k": 149,
+            "cl100k": 150
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "-7 -3 11 -16\n18 16 5 18\n24 17 1 -10\n-5 13 -10 6\ntrace=16\n",
+          "code": "ls = read(args[1])?.lines\nn = int(ls[0].trim)?\nm = new [n * n]long\nfor i in n\n toks = ls[i + 1].trim.split(\"\")\n for j in n\n  m[i * n + j] = long(toks[j])?\ntrace long = 0\nfor i in n\n parts []str\n for j in n\n  s long = 0\n  for k in n\n   s += m[i * n + k] * m[k * n + j]\n  if i == j\n   trace += s\n  parts.push(str(s))\n print parts.join(\" \")\nprint \"trace={trace}\"\n"
+        }
+      ]
+    },
+    {
+      "task": "ini",
+      "lang": "c",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 1206,
+        "cl100k": 1206
+      },
+      "total_raw_tokens": {
+        "o200k": 1211,
+        "cl100k": 1211
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 1206,
+        "cl100k": 1206
+      },
+      "binary_bytes": 16832,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 10.71,
+          "code_tokens": {
+            "o200k": 1206,
+            "cl100k": 1206
+          },
+          "raw_tokens": {
+            "o200k": 1211,
+            "cl100k": 1211
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "server.host=127.0.0.1\nserver.port=9090\nserver.timeout=MISSING\nauth.token=abc=def=123\nauth.enabled=true\ncache.size=MISSING\n",
+          "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    char *section;\n    char *key;\n    char *value;\n} Entry;\n\ntypedef struct {\n    Entry *items;\n    size_t count;\n    size_t capacity;\n} EntryList;\n\nstatic int is_ws(char c) {\n    return c == ' ' || c == '\\t' || c == '\\r' || c == '\\n';\n}\n\nstatic char *trim_inplace(char *s) {\n    while (*s && is_ws(*s)) {\n        s++;\n    }\n    size_t len = strlen(s);\n    while (len > 0 && is_ws(s[len - 1])) {\n        s[--len] = '\\0';\n    }\n    return s;\n}\n\nstatic char *xstrdup(const char *s) {\n    size_t len = strlen(s) + 1;\n    char *p = malloc(len);\n    if (!p) {\n        perror(\"malloc\");\n        exit(EXIT_FAILURE);\n    }\n    memcpy(p, s, len);\n    return p;\n}\n\nstatic void list_set(EntryList *list, const char *section, const char *key, const char *value) {\n    for (size_t i = 0; i < list->count; i++) {\n        if (strcmp(list->items[i].section, section) == 0 &&\n            strcmp(list->items[i].key, key) == 0) {\n            free(list->items[i].value);\n            list->items[i].value = xstrdup(value);\n            return;\n        }\n    }\n    if (list->count == list->capacity) {\n        size_t new_cap = list->capacity ? list->capacity * 2 : 64;\n        Entry *new_items = realloc(list->items, new_cap * sizeof(Entry));\n        if (!new_items) {\n            perror(\"realloc\");\n            exit(EXIT_FAILURE);\n        }\n        list->items = new_items;\n        list->capacity = new_cap;\n    }\n    list->items[list->count].section = xstrdup(section);\n    list->items[list->count].key = xstrdup(key);\n    list->items[list->count].value = xstrdup(value);\n    list->count++;\n}\n\nstatic const char *list_get(const EntryList *list, const char *section, const char *key) {\n    for (size_t i = 0; i < list->count; i++) {\n        if (strcmp(list->items[i].section, section) == 0 &&\n            strcmp(list->items[i].key, key) == 0) {\n            return list->items[i].value;\n        }\n    }\n    return NULL;\n}\n\nstatic void list_free(EntryList *list) {\n    for (size_t i = 0; i < list->count; i++) {\n        free(list->items[i].section);\n        free(list->items[i].key);\n        free(list->items[i].value);\n    }\n    free(list->items);\n}\n\nint main(int argc, char **argv) {\n    if (argc < 3) {\n        fprintf(stderr, \"Usage: %s <ini_file> <queries_file>\\n\", argc > 0 ? argv[0] : \"prog\");\n        return EXIT_FAILURE;\n    }\n\n    FILE *ini_fp = fopen(argv[1], \"r\");\n    if (!ini_fp) {\n        perror(\"fopen ini\");\n        return EXIT_FAILURE;\n    }\n\n    EntryList entries = {NULL, 0, 0};\n    char *current_section = xstrdup(\"\");\n    char *line = NULL;\n    size_t cap = 0;\n    ssize_t nread;\n\n    while ((nread = getline(&line, &cap, ini_fp)) != -1) {\n        (void)nread;\n        char *s = trim_inplace(line);\n        if (*s == '\\0' || *s == '#') {\n            continue;\n        }\n        size_t len = strlen(s);\n        if (s[0] == '[' && s[len - 1] == ']') {\n            s[len - 1] = '\\0';\n            char *sec = trim_inplace(s + 1);\n            free(current_section);\n            current_section = xstrdup(sec);\n            continue;\n        }\n        char *eq = strchr(s, '=');\n        if (eq) {\n            *eq = '\\0';\n            char *key = trim_inplace(s);\n            char *val = trim_inplace(eq + 1);\n            list_set(&entries, current_section, key, val);\n        }\n    }\n    fclose(ini_fp);\n\n    FILE *q_fp = fopen(argv[2], \"r\");\n    if (!q_fp) {\n        perror(\"fopen queries\");\n        free(line);\n        free(current_section);\n        list_free(&entries);\n        return EXIT_FAILURE;\n    }\n\n    while ((nread = getline(&line, &cap, q_fp)) != -1) {\n        (void)nread;\n        char *q = trim_inplace(line);\n        if (*q == '\\0') {\n            continue;\n        }\n        char *dot = strchr(q, '.');\n        if (!dot) {\n            printf(\"%s=MISSING\\n\", q);\n            continue;\n        }\n        *dot = '\\0';\n        const char *sec = q;\n        const char *key = dot + 1;\n        const char *val = list_get(&entries, sec, key);\n        if (val) {\n            printf(\"%s.%s=%s\\n\", sec, key, val);\n        } else {\n            printf(\"%s.%s=MISSING\\n\", sec, key);\n        }\n    }\n\n    fclose(q_fp);\n    free(line);\n    free(current_section);\n    list_free(&entries);\n    return EXIT_SUCCESS;\n}\n"
+        }
+      ]
+    },
+    {
+      "task": "ini",
+      "lang": "rs",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 506,
+        "cl100k": 500
+      },
+      "total_raw_tokens": {
+        "o200k": 511,
+        "cl100k": 505
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 506,
+        "cl100k": 500
+      },
+      "binary_bytes": 3942928,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 7.52,
+          "code_tokens": {
+            "o200k": 506,
+            "cl100k": 500
+          },
+          "raw_tokens": {
+            "o200k": 511,
+            "cl100k": 505
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "server.host=127.0.0.1\nserver.port=9090\nserver.timeout=MISSING\nauth.token=abc=def=123\nauth.enabled=true\ncache.size=MISSING\n",
+          "code": "use std::collections::HashMap;\nuse std::env;\nuse std::fs;\nuse std::io::{self, BufWriter, Write};\nuse std::process;\n\nfn trim_ascii(s: &str) -> &str {\n    s.trim_matches(|c| matches!(c, ' ' | '\\t' | '\\r' | '\\n'))\n}\n\nfn main() {\n    let args: Vec<String> = env::args().collect();\n    if args.len() < 3 {\n        eprintln!(\"Usage: {} <ini_file> <queries_file>\", args[0]);\n        process::exit(1);\n    }\n\n    let ini_content = fs::read_to_string(&args[1]).unwrap_or_else(|e| {\n        eprintln!(\"Error reading {}: {}\", args[1], e);\n        process::exit(1);\n    });\n    let queries_content = fs::read_to_string(&args[2]).unwrap_or_else(|e| {\n        eprintln!(\"Error reading {}: {}\", args[2], e);\n        process::exit(1);\n    });\n\n    let mut map: HashMap<(String, String), String> = HashMap::new();\n    let mut current_section = String::new();\n\n    for raw_line in ini_content.lines() {\n        let line = trim_ascii(raw_line);\n        if line.is_empty() || line.starts_with('#') {\n            continue;\n        }\n        if line.starts_with('[') && line.ends_with(']') {\n            current_section = trim_ascii(&line[1..line.len() - 1]).to_string();\n        } else if let Some((k, v)) = line.split_once('=') {\n            let key = trim_ascii(k).to_string();\n            let val = trim_ascii(v).to_string();\n            map.insert((current_section.clone(), key), val);\n        }\n    }\n\n    let stdout = io::stdout();\n    let mut out = BufWriter::new(stdout.lock());\n\n    for raw_line in queries_content.lines() {\n        let query = trim_ascii(raw_line);\n        if query.is_empty() {\n            continue;\n        }\n        if let Some((sec, key)) = query.split_once('.') {\n            if let Some(val) = map.get(&(sec.to_string(), key.to_string())) {\n                writeln!(out, \"{}={}\", query, val).unwrap();\n                continue;\n            }\n        }\n        writeln!(out, \"{}=MISSING\", query).unwrap();\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "task": "ini",
+      "lang": "ak",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 184,
+        "cl100k": 184
+      },
+      "total_raw_tokens": {
+        "o200k": 189,
+        "cl100k": 189
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 184,
+        "cl100k": 184
+      },
+      "binary_bytes": 21240,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 8.53,
+          "code_tokens": {
+            "o200k": 184,
+            "cl100k": 184
+          },
+          "raw_tokens": {
+            "o200k": 189,
+            "cl100k": 189
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "server.host=127.0.0.1\nserver.port=9090\nserver.timeout=MISSING\nauth.token=abc=def=123\nauth.enabled=true\ncache.size=MISSING\n",
+          "code": "m map[str]str\nsec = \"\"\nfor raw in read(args[1])?.lines\n s = raw.trim\n if s.len == 0 or s[0] == '#'\n  continue\n if s.len >= 2 and s[0] == '[' and s[s.len - 1] == ']'\n  sec = s[1..s.len - 1].trim\n  continue\n for i in s.len\n  if s[i] == '='\n   k = s[..i].trim\n   v = s[i + 1..].trim\n   m[\"{sec}.{k}\"] = v\n   break\n\nfor raw in read(args[2])?.lines\n q = raw.trim\n if q.len == 0\n  continue\n if q in m\n  print \"{q}={m[q]}\"\n else\n  print \"{q}=MISSING\"\n"
+        }
+      ]
+    },
+    {
+      "task": "stats",
+      "lang": "c",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 783,
+        "cl100k": 779
+      },
+      "total_raw_tokens": {
+        "o200k": 788,
+        "cl100k": 784
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 783,
+        "cl100k": 779
+      },
+      "binary_bytes": 16672,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 7.67,
+          "code_tokens": {
+            "o200k": 783,
+            "cl100k": 779
+          },
+          "raw_tokens": {
+            "o200k": 788,
+            "cl100k": 784
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "n=10 min=-3.50 max=18.50 mean=5.50 median=5.00\n",
+          "code": "#include <ctype.h>\n#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstatic int cmp_double(const void *a, const void *b) {\n    double da = *(const double *)a;\n    double db = *(const double *)b;\n    if (da < db) return -1;\n    if (da > db) return 1;\n    return 0;\n}\n\nint main(int argc, char **argv) {\n    if (argc < 2) {\n        fprintf(stderr, \"Usage: %s <input_file>\\n\", argc > 0 ? argv[0] : \"stats\");\n        return 1;\n    }\n\n    FILE *fp = fopen(argv[1], \"r\");\n    if (!fp) {\n        fprintf(stderr, \"Error opening file '%s': %s\\n\", argv[1], strerror(errno));\n        return 1;\n    }\n\n    size_t cap = 64;\n    size_t n = 0;\n    double *vals = malloc(cap * sizeof(double));\n    if (!vals) {\n        fclose(fp);\n        fprintf(stderr, \"Memory allocation failed\\n\");\n        return 1;\n    }\n\n    char *line = NULL;\n    size_t line_cap = 0;\n    ssize_t line_len;\n\n    while ((line_len = getline(&line, &line_cap, fp)) != -1) {\n        char *start = line;\n        while (*start && isspace((unsigned char)*start)) {\n            start++;\n        }\n        if (*start == '\\0') {\n            continue;\n        }\n\n        char *end = start + strlen(start);\n        while (end > start && isspace((unsigned char)*(end - 1))) {\n            end--;\n        }\n        *end = '\\0';\n\n        errno = 0;\n        char *parse_end = NULL;\n        double v = strtod(start, &parse_end);\n        if (errno != 0 || parse_end == start || *parse_end != '\\0') {\n            fprintf(stderr, \"Invalid number: '%s'\\n\", start);\n            free(line);\n            free(vals);\n            fclose(fp);\n            return 1;\n        }\n\n        if (n == cap) {\n            cap *= 2;\n            double *tmp = realloc(vals, cap * sizeof(double));\n            if (!tmp) {\n                free(line);\n                free(vals);\n                fclose(fp);\n                fprintf(stderr, \"Memory reallocation failed\\n\");\n                return 1;\n            }\n            vals = tmp;\n        }\n        vals[n++] = v;\n    }\n\n    free(line);\n    fclose(fp);\n\n    if (n == 0) {\n        free(vals);\n        fprintf(stderr, \"No numbers found in input file\\n\");\n        return 1;\n    }\n\n    double min_val = vals[0];\n    double max_val = vals[0];\n    double sum = 0.0;\n    for (size_t i = 0; i < n; i++) {\n        if (vals[i] < min_val) min_val = vals[i];\n        if (vals[i] > max_val) max_val = vals[i];\n        sum += vals[i];\n    }\n    double mean = sum / (double)n;\n\n    qsort(vals, n, sizeof(double), cmp_double);\n    double median;\n    if (n % 2 == 1) {\n        median = vals[n / 2];\n    } else {\n        median = 0.5 * (vals[n / 2 - 1] + vals[n / 2]);\n    }\n\n    printf(\"n=%zu min=%.2f max=%.2f mean=%.2f median=%.2f\\n\",\n           n, min_val, max_val, mean, median);\n\n    free(vals);\n    return 0;\n}\n"
+        }
+      ]
+    },
+    {
+      "task": "stats",
+      "lang": "rs",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 398,
+        "cl100k": 398
+      },
+      "total_raw_tokens": {
+        "o200k": 403,
+        "cl100k": 403
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 398,
+        "cl100k": 398
+      },
+      "binary_bytes": 3959112,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 7.5,
+          "code_tokens": {
+            "o200k": 398,
+            "cl100k": 398
+          },
+          "raw_tokens": {
+            "o200k": 403,
+            "cl100k": 403
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "n=10 min=-3.50 max=18.50 mean=5.50 median=5.00\n",
+          "code": "use std::env;\nuse std::fs;\nuse std::process;\n\nfn main() {\n    let path = match env::args().nth(1) {\n        Some(p) => p,\n        None => {\n            eprintln!(\"Usage: stats <file>\");\n            process::exit(1);\n        }\n    };\n\n    let content = match fs::read_to_string(&path) {\n        Ok(c) => c,\n        Err(e) => {\n            eprintln!(\"Error reading {}: {}\", path, e);\n            process::exit(1);\n        }\n    };\n\n    let mut nums: Vec<f64> = Vec::new();\n    for line in content.lines() {\n        let trimmed = line.trim();\n        if trimmed.is_empty() {\n            continue;\n        }\n        match trimmed.parse::<f64>() {\n            Ok(v) => nums.push(v),\n            Err(e) => {\n                eprintln!(\"Invalid number '{}': {}\", trimmed, e);\n                process::exit(1);\n            }\n        }\n    }\n\n    if nums.is_empty() {\n        eprintln!(\"No numbers found in {}\", path);\n        process::exit(1);\n    }\n\n    nums.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));\n\n    let n = nums.len();\n    let min = nums[0];\n    let max = nums[n - 1];\n    let sum: f64 = nums.iter().sum();\n    let mean = sum / (n as f64);\n    let median = if n % 2 == 1 {\n        nums[n / 2]\n    } else {\n        (nums[n / 2 - 1] + nums[n / 2]) / 2.0\n    };\n\n    println!(\n        \"n={} min={:.2} max={:.2} mean={:.2} median={:.2}\",\n        n, min, max, mean, median\n    );\n}\n"
+        }
+      ]
+    },
+    {
+      "task": "stats",
+      "lang": "ak",
+      "pass_at_1": true,
+      "passed": true,
+      "iters": 1,
+      "total_output_tokens": {
+        "o200k": 147,
+        "cl100k": 147
+      },
+      "total_raw_tokens": {
+        "o200k": 152,
+        "cl100k": 152
+      },
+      "total_error_tokens": {
+        "o200k": 0,
+        "cl100k": 0
+      },
+      "final_code_tokens": {
+        "o200k": 147,
+        "cl100k": 147
+      },
+      "binary_bytes": 17408,
+      "attempts": [
+        {
+          "iter": 1,
+          "stage": "passed",
+          "llm_sec": 6.78,
+          "code_tokens": {
+            "o200k": 147,
+            "cl100k": 147
+          },
+          "raw_tokens": {
+            "o200k": 152,
+            "cl100k": 152
+          },
+          "error_tokens": {
+            "o200k": 0,
+            "cl100k": 0
+          },
+          "compile_warnings": "",
+          "stdout": "n=10 min=-3.50 max=18.50 mean=5.50 median=5.00\n",
+          "code": "nums []real\nfor l in read(args[1])?.lines\n s = l.trim\n if s.len > 0\n  nums.push(real(s)?)\nnums.sort\nn = nums.len\nmin = nums[0]\nmax = nums[n - 1]\nsum = 0.0\nfor x in nums sum += x\nmean = sum / n\nmedian = nums[n / 2] if n % 2 == 1 else (nums[n / 2 - 1] + nums[n / 2]) / 2.0\nprint \"n={n} min={min:.2} max={max:.2} mean={mean:.2} median={median:.2}\"\n"
+        }
+      ]
+    }
+  ]
+}

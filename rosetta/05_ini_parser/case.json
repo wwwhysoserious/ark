@@ -1,0 +1,9 @@
+{
+  "name": "05_ini_parser",
+  "category": "parsing",
+  "description": "INI configuration parser supporting sections, comments, and key queries",
+  "args": ["{case_dir}/in.txt", "env", "server.host", "server.port", "db.dsn", "db.missing"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["trim", "slicing", "map", "in", "interpolation"]
+}

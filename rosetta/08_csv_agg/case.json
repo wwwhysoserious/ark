@@ -1,0 +1,9 @@
+{
+  "name": "08_csv_agg",
+  "category": "data",
+  "description": "CSV category aggregation computing count, sum, and average per category",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["lines", "split", "map", "sort", "real", "float-fmt"]
+}

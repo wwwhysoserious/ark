@@ -1,0 +1,453 @@
+# Snippet pairs for iteration 8 (same format as levers.txt). on = current/proposed ark form, off = the alternative; the table reports on-off, negative = alternative costs MORE.
+## hash const: decimal vs hex literal
+--- on
+	h = 14695981039346656037
+	h = (h ^ c) * 1099511628211
+--- off
+	h = 0xcbf29ce484222325
+	h = (h ^ c) * 0x100000001b3
+## lcg const decimal vs hex
+--- on
+	x = x * 1103515245 + 12345
+--- off
+	x = x * 0x41c64e6d + 0x3039
+## round number 1000000 vs 1e6 vs 1_000_000
+--- on
+a = new [1000000]int
+--- off
+a = new [1e6]int
+## round number 1000000 vs 1_000_000
+--- on
+a = new [1000000]int
+--- off
+a = new [1_000_000]int
+## char literal vs ascii code
+--- on
+		if c == '"'
+		else if c == ','
+--- off
+		if c == 34
+		else if c == 44
+## char literal '0' arithmetic vs 48
+--- on
+		v = v * 10 + s[0] - '0'
+--- off
+		v = v * 10 + s[0] - 48
+## type int vs i32 in decl
+--- on
+	n, o, b, q, e int
+--- off
+	n, o, b, q, e i32
+## type long vs i64
+--- on
+memo = new [91]long
+--- off
+memo = new [91]i64
+## type byte vs u8
+--- on
+	buf [4096]byte
+--- off
+	buf [4096]u8
+## type real vs f64
+--- on
+rows, sum = 0, 0.0
+--- off
+rows, sum = 0, 0.0f64
+## decl `:=` vs `=`
+--- on
+	v = expr()
+	r = expr(p + 1)
+	c = s[0] else 0
+--- off
+	v := expr()
+	r := expr(p + 1)
+	c := s[0] else 0
+## decl with let
+--- on
+	v = expr()
+	r = expr(p + 1)
+--- off
+	let v = expr()
+	let r = expr(p + 1)
+## index [] vs .at()
+--- on
+		v = v * 10 + s[0] - '0'
+--- off
+		v = v * 10 + s.at(0) - '0'
+## indexing a[i] on a struct field chain vs get
+--- on
+	while m.s[i].key and m.s[i].key != k
+--- off
+	while m.s.get(i).key and m.s.get(i).key != k
+## `x[i] else d` vs get-with-default
+--- on
+		c = s[0] else 0
+--- off
+		c = s.get(0, 0)
+## error propagate `?` vs `!`
+--- on
+	text = read(args[1])?
+--- off
+	text = read(args[1])!
+## error propagate `?` vs `try`
+--- on
+	text = read(args[1])?
+--- off
+	text = try read(args[1])
+## range `..` vs `..=`  vs `:` slice
+--- on
+	quicksort(a[..s])
+	quicksort(a[s + 1..])
+--- off
+	quicksort(a[:s])
+	quicksort(a[s + 1:])
+## range `..` vs `...`
+--- on
+	for i in 0..last
+--- off
+	for i in 0...last
+## range `..` vs range()
+--- on
+	for i in 0..last
+--- off
+	for i in range(0, last)
+## .len vs len()
+--- on
+	if a.len < 2 ret
+	last = a.len - 1
+--- off
+	if len(a) < 2 ret
+	last = len(a) - 1
+## .len vs .length
+--- on
+	if a.len < 2 ret
+	last = a.len - 1
+--- off
+	if a.length < 2 ret
+	last = a.length - 1
+## and/or/not words vs symbols
+--- on
+	while s and digit(s[0])
+	else if c == ',' and not q
+--- off
+	while s && digit(s[0])
+	else if c == ',' && !q
+## `!=` vs `<>`
+--- on
+	if peek() != c err
+--- off
+	if peek() <> c err
+## ternary python-style vs ?:
+--- on
+		stop = ']' if c == '[' else '}'
+--- off
+		stop = c == '[' ? ']' : '}'
+## match arm `->` vs `=>`
+--- on
+			'+' -> v + r
+			'-' -> v - r
+--- off
+			'+' => v + r
+			'-' => v - r
+## match arm `->` vs `:`
+--- on
+			'+' -> v + r
+			'-' -> v - r
+--- off
+			'+': v + r
+			'-': v - r
+## comment `#` vs `//`
+--- on
+# Splits one CSV line in place. Handles "quoted, fields" and "" escapes.
+--- off
+// Splits one CSV line in place. Handles "quoted, fields" and "" escapes.
+## comment `#` vs `--`
+--- on
+# Splits one CSV line in place. Handles "quoted, fields" and "" escapes.
+--- off
+-- Splits one CSV line in place. Handles "quoted, fields" and "" escapes.
+## lambda short `x -> e` vs fn(x) e vs |x| e (sorted by key)
+--- on
+b = a.sorted(x -> x.key)
+--- off
+b = a.sorted(|x| x.key)
+## lambda `x -> e` vs `fn x = e`
+--- on
+b = a.sorted(x -> x.key)
+--- off
+b = a.sorted(fn x = x.key)
+## lambda `x -> e` vs `lambda x: e`
+--- on
+b = a.sorted(x -> x.key)
+--- off
+b = a.sorted(lambda x: x.key)
+## discard `_` vs named
+--- on
+for _, line in text.lines
+--- off
+for i, line in text.lines
+## default param value
+--- on
+fn expr min = 1
+--- off
+fn expr min int = 1
+## struct literal braces vs call syntax
+--- on
+m = Map{s: new [8]Slot}
+--- off
+m = Map(s = new [8]Slot)
+## struct literal with positional
+--- on
+m = Map{s: new [8]Slot}
+--- off
+m = Map{new [8]Slot}
+## fn header `fn f x, y` vs `fn f(x, y)`
+--- on
+fn add m, k, d
+--- off
+fn add(m, k, d)
+## fn header with return type arrow
+--- on
+fn find m, k
+--- off
+fn find(m, k) -> Slot
+## type decl block vs one-line
+--- on
+type Slot
+	key str
+	val int
+--- off
+type Slot {key str, val int}
+## type decl `struct` keyword
+--- on
+type Slot
+	key str
+	val int
+--- off
+struct Slot
+	key str
+	val int
+## print with interpolation vs format string
+--- on
+print "rows={rows} sum={sum:.2}"
+--- off
+print("rows=%d sum=%.2f", rows, sum)
+## print vs println
+--- on
+print "listening on {port}"
+--- off
+println "listening on {port}"
+## string quoting " vs '
+--- on
+print "listening on {port}"
+--- off
+print 'listening on {port}'
+## membership `in` vs ==/or chain
+--- on
+		p = 1 if c in "+-" else 2 if c in "*/" else 0
+--- off
+		p = 1 if c == '+' or c == '-' else 2 if c == '*' or c == '/' else 0
+## ++ vs += 1
+--- on
+		s++
+--- off
+		s += 1
+## `or=` vs if not
+--- on
+	memo[n] or= fib(n - 1) + fib(n - 2)
+--- off
+	if not memo[n] memo[n] = fib(n - 1) + fib(n - 2)
+## `else if` vs `elif`
+--- on
+	else if c == '"'
+		string()
+	else if alpha(c)
+--- off
+	elif c == '"'
+		string()
+	elif alpha(c)
+## `fn` vs `func`
+--- on
+fn peek
+--- off
+func peek
+## `fn` vs `def`
+--- on
+fn peek
+--- off
+def peek
+## `ret` vs `return`
+--- on
+		ret v
+--- off
+		return v
+## ret keyword 1 line `ret x` vs `=> x`
+--- on
+	if a.len < 2 ret
+--- off
+	if a.len < 2 return
+## pointer deref/addr  & vs ref
+--- on
+	f(&x)
+--- off
+	f(ref x)
+## nullable via `?T` vs *T
+--- on
+type Node
+	l *Node
+	r *Node
+--- off
+type Node
+	l ?Node
+	r ?Node
+## nil vs null vs None
+--- on
+	if n == nil ret
+--- off
+	if n == None ret
+## `new T` zeroed alloc vs make/alloc call
+--- on
+	n = new Node
+--- off
+	n = alloc(Node)
+## arena scope block: `scope a` vs `with arena() as a`
+--- on
+scope a
+	t = new Node in a
+--- off
+with arena() as a
+	t = new Node in a
+## finally vs defer-like word
+--- on
+	finally close(s)
+--- off
+	defer close(s)
+## import line `use` plain vs `use x.{a,b}`
+--- on
+use net
+--- off
+use net.{listen, accept}
+## extern block vs per-fn extern
+--- on
+extern "C"
+	fn puts(s str) int
+--- off
+extern "C" fn puts(s str) int
+## ARGS: global `args` vs `main(args)`
+--- on
+x = args[1]
+--- off
+fn main args
+	x = args[1]
+## implicit top-level main vs explicit fn main
+--- on
+print "hi"
+--- off
+fn main
+	print "hi"
+## trailing blank line at end of file
+--- on
+print "x"
+--- off
+print "x"
+
+## structural: core `span(s, pred)` helper vs inline scan loop (lex)
+--- on
+		while j < s.len and alnum(s[j]) j++
+		out[n++] = Id(s[..j])
+	elif digit(*s)
+		while j < s.len and digit(s[j]) j++
+--- off
+		j = s.span(alnum)
+		out[n++] = Id(s[..j])
+	elif digit(*s)
+		j = s.span(digit)
+## structural: core `max` vs ternary (tree)
+--- on
+	1 + (a if a > b else b)
+--- off
+	1 + max(a, b)
+## structural: `for i in n` (count) vs `for i in 0..n`
+--- on
+	for i in 0..last
+--- off
+	for i in last
+## structural: sum type `type T = A x | B y` vs enum-block form
+--- on
+type Tok = Id str | Num int | Op str
+--- off
+enum Tok
+	Id str
+	Num int
+	Op str
+## structural: payload pattern `Id x:` vs `Id(x):`
+--- on
+		Id x: print "id {x}"
+		Num v: print "num {v}"
+--- off
+		Id(x): print "id {x}"
+		Num(v): print "num {v}"
+## structural: constructor w/o parens `Id s[..j]` vs `Id(s[..j])`
+--- on
+		out[n++] = Id(s[..j])
+--- off
+		out[n++] = Id s[..j]
+## structural: implicit declare-on-first-`+=` (accumulator without init) vs explicit
+--- on
+rows, sum = 0, 0.0
+rows++
+sum += real(f[1]) else 0
+--- off
+rows++
+sum += real(f[1]) else 0
+## structural: bare `scope` (ambient arena) vs `scope a` + `new T in a`
+--- on
+scope
+	root = insert(root, k)
+--- off
+scope a
+	root = insert(root, k, a)
+## structural: struct literal by-ref `Node{key: k}` vs `new Node` + field set
+--- on
+	if not n ret Node{key: k}
+--- off
+	if not n
+		n = new Node
+		n.key = k
+		ret n
+## structural: tuple swap `a[i], a[j] = a[j], a[i]` vs core `swap`
+--- on
+	swap a[i], a[s]
+--- off
+	a[i], a[s] = a[s], a[i]
+## structural: walrus in while `while n = recv(c, buf)?` vs loop+break
+--- on
+	while n = recv(c, buf)?
+		send(c, buf[..n].upper)?
+--- off
+	for
+		n = recv(c, buf)?
+		if not n break
+		send(c, buf[..n].upper)?
+## structural: pattern-match statement `match` vs if/elif chain on one scrutinee (csv-like)
+--- on
+	match c
+		'"': q = not q
+		',': n++
+		else: s[o++] = c
+--- off
+	if c == '"' q = not q
+	elif c == ',' n++
+	else s[o++] = c
+## structural: closure arg `a.sorted(x -> x.key)` vs named fn
+--- on
+b = a.sorted(x -> x.key)
+--- off
+fn k x = x.key
+b = a.sorted(k)
+## structural: data literal table (map-like) `{"a": 1, "b": 2}` vs two arrays
+--- on
+t = {"a": 1, "b": 2, "c": 3}
+--- off
+k = ["a", "b", "c"]
+v = [1, 2, 3]

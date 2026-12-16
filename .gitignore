@@ -1,0 +1,7 @@
+.venv/
+.planning/
+__pycache__/
+*.py[cod]
+*.o
+*.out
+.DS_Store

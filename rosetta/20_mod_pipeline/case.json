@@ -1,0 +1,10 @@
+{
+  "name": "20_mod_pipeline",
+  "category": "modules",
+  "description": "Multi-file text pipeline importing norm and lib/fmt with scoped temporary arenas and finally hooks",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["modules", "subdir-use", "scope", "finally", "tree-shaking", "lower", "split", "join"],
+  "tree_shake_absent": ["reverse_unused", "box_unused"]
+}

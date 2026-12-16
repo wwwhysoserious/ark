@@ -1,0 +1,78 @@
+(* ark grammar, ISO-style EBNF. Phase 0, iteration 11 (see benchmarks/iterations). NOT checked by any parser yet.
+   Lexical: no ';', no headers, no braces. Blocks by indentation: the lexer accepts any consistent unit (tab or n spaces, not mixed in one block); the canonical unit is ONE SPACE per level (cheapest in both tokenizers, benchmarks/ab/levers2.txt).
+   INDENT/DEDENT/NL are synthesized by the lexer (Python-style). '#' starts a comment to end of line.
+   Quoted lowercase words are the reserved keywords; bench_tokens.py checks that each costs 1 BPE token
+   (alone, after a space, and - for line-start words - after a tab) in o200k_base and cl100k_base. *)
+
+file     = { NL | item | stmt } ;                (* in the entry file, top-level statements ARE the program (implicit main) *)
+item     = use | extern | typedef | func ;
+use      = 'use' path NL ;                        (* user modules only; core/ is a prelude, always visible, tree-shaken *)
+path     = ident { ( '/' | '.' ) ident } ;
+extern   = 'extern' STRING NL INDENT { sig NL } DEDENT ;   (* FFI, e.g. extern "C" *)
+sig      = 'fn' ident '(' [ typed ] ')' [ rtype ] ;
+typedef  = 'type' ident ( NL INDENT { ident type [ '=' expr ] NL } DEDENT   (* fields zero-initialised unless defaulted *)
+                       | '=' variant { '|' variant } NL ) ;                    (* sum type with payload: 'type Tok = Id str | Num int | Op str' *)
+variant  = ident [ type ] ;                       (* a variant is built like a call: Id(s); matched with 'Id x: ...' *)
+func     = 'fn' ident ( '(' [ params ] ')' [ rtype ] | [ params ] ) ( '=' expr NL | block ) ;
+params   = param { ',' param } ;
+param    = ident [ type ] [ '=' expr ] ;          (* type optional: inferred per call site (implicit generics, monomorphised) *)
+typed    = ident type { ',' ident type } ;
+rtype    = [ type ] [ '!' ] ;                     (* optional: inferred. 'T!' = T or error code; fallible-ness of untyped fns is inferred from '?' / 'err' *)
+block    = NL INDENT { stmt } DEDENT ;
+body     = block | simple NL ;                    (* inline body: ONE simple statement on the same line as its header *)
+
+type     = 'int' | 'long' | 'uint' | 'ulong' | 'byte' | 'real' | 'bool' | 'str'
+         | '[]' type | '[' expr ']' type | 'map' '[' type ']' type | ident [ '.' ident ] ;
+
+stmt     = simple NL
+         | 'if' expr body { 'elif' expr body } [ 'else' body ]
+         | 'while' expr body
+         | 'for' [ idents 'in' expr ] body        (* bare 'for' loops forever; 'for i, v in xs' enumerates; ranges 'a..b'; 'for i in n' (n an int) = 0..n *)
+         | 'scope' [ ident ] block                  (* arena freed at block exit; bare 'scope' makes it the ambient arena for 'new' / struct literals inside; default arena lives until process exit *)
+         | 'finally' simple NL                    (* runs when the enclosing block exits, reverse order *)
+         | expr 'else' block                      (* error handler with several statements *)
+         | 'match' expr NL INDENT { pattern ':' simple NL } [ 'else' ':' simple NL ] DEDENT ;
+pattern  = expr | ident ident ;                   (* 'Id x' binds the payload of a sum-type variant *)
+simple   = lvalues ( '=' | assignop ) exprs       (* first assignment in scope declares: inference, all locals mutable *)
+         | idents type                            (* zero-initialised declaration: 'n, o int', 'buf [4096]byte' *)
+         | lvalue ( '++' | '--' )
+         | 'ret' [ exprs ] | 'err' [ expr ] | 'break' | 'continue'     (* 'err' alone = code 1; 'err "msg"' prints msg to stderr *)
+         | ident exprs                            (* call without parentheses: first argument starts with a literal or identifier *)
+         | expr ;
+assignop = '+=' | '-=' | '*=' | '/=' | '|=' | '&=' | 'or=' ;          (* 'x or= e' assigns e when x is falsy *)
+idents   = ident { ',' ident } ;
+lvalues  = lvalue { ',' lvalue } ;
+lvalue   = postfix ;                              (* a call returning a struct is also assignable: 'find(m, k) = o' *)
+exprs    = expr { ',' expr } ;
+
+(* Precedence, loosest to tightest (same order as Rust for the arithmetic/bit operators): *)
+expr     = tern [ 'else' ( tern | 'ret' [ expr ] | 'break' | 'continue' | 'err' [ expr ] ) ] ;   (* error/absent fallback *)
+tern     = or [ 'if' or 'else' tern ] ;           (* 'a if c else b' *)
+or       = and { 'or' and } ;
+and      = not { 'and' not } ;
+not      = { 'not' } cmp ;
+cmp      = bor [ ( '==' | '!=' | '<' | '<=' | '>' | '>=' | 'in' ) bor ] ;   (* 'c in "+-"': membership in str/slice/range *)
+bor      = bxor { '|' bxor } ;
+bxor     = band { '^' band } ;
+band     = shift { '&' shift } ;
+shift    = sum { ( '<<' | '>>' ) sum } ;
+sum      = prod { ( '+' | '-' ) prod } ;
+prod     = unary { ( '*' | '/' | '%' ) unary } ;
+unary    = ( '-' | '&' | '*' ) unary | postfix ;   (* '*s' on a slice/str = s[0] (bounds-checked: traps when empty); '*p' on a pointer = the pointee *)
+postfix  = primary { '(' [ exprs ] ')' | '[' index ']' | '.' ident [ '(' [ exprs ] ')' ] | '?' | '++' } ;
+                                                  (* x.f(y) == f(x, y); x.f == f(x) (UFCS). '?' returns the error to the caller.
+                                                     '++' only inside an index: s[o++] *)
+index    = expr | [ expr ] '..' [ expr ] ;       (* element or slice a..b, ..b, a.. *)
+primary  = INT [ "u" ] | REAL | STRING | CHAR | 'true' | 'false' | 'nil' | ident
+         | '(' expr ')' | '[' exprs ']'          (* array literal *)
+         | '[' expr 'for' idents 'in' expr ']'   (* comprehension: array of expr *)
+         | ident '{' [ ident ':' expr { ',' ident ':' expr } ] '}'    (* struct literal; omitted fields take defaults/zero *)
+         | 'new' ( '[' expr ']' type | type )     (* zeroed, from the default arena; 'new T in a' inside a 'scope a' *)
+         | 'match' expr NL INDENT { expr ':' expr NL } 'else' ':' expr NL DEDENT
+         | expr '..' expr ;                       (* range, in 'for' and 'in' *)
+
+(* STRING: "..." with {expr[:fmt]} interpolation, expanded at compile time by static type (no format runtime); \{ escapes; nested quotes allowed inside {}.
+   Conversions: integer types convert implicitly in assignments (wrapping, like C); real->int needs int(x). 'int(s)'/'real(s)' parse a str and yield an error on failure.
+   Truthiness: ints != 0, str/slices non-empty, pointers non-nil.  Reads s[i] out of range trap; 's[i] else d' yields d instead.
+   Visibility: names starting with '_' are module-private. Overflow wraps (-fwrapv). New memory is zeroed.
+   Errors: diagnostics are one line  <COD>@<LIN>:<COL> <msg>  e.g. E2@4:13 type mismatch: int != str *)

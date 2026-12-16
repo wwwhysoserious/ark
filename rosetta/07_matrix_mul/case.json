@@ -1,0 +1,9 @@
+{
+  "name": "07_matrix_mul",
+  "category": "math",
+  "description": "NxN 64-bit integer matrix multiplication and trace computation",
+  "args": ["{case_dir}/in.txt"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["long", "new-slice", "split", "nested-loops", "join"]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "11_log_filter",
+  "category": "text",
+  "description": "Structured log severity filter and per-level / per-service aggregator",
+  "args": ["{case_dir}/in.txt", "WARN"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["lines", "split", "map", "sort", "join", "slicing"]
+}

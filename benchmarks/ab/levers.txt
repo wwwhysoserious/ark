@@ -1,0 +1,312 @@
+# Lever A/B: each block is "## name", then "--- on" and "--- off" snippets taken from the real cases
+# (off = the same logic written without the lever). Measured by bench_tokens.py; decision rule: keep if on < off in BOTH tokenizers.
+## implicit return of last expression
+--- on
+fn hash k
+	h = 14695981039346656037
+	for c in k
+		h = (h ^ c) * 1099511628211
+	h
+--- off
+fn hash k
+	h = 14695981039346656037
+	for c in k
+		h = (h ^ c) * 1099511628211
+	ret h
+## params without parens in fn header
+--- on
+fn find m, k
+	mask = m.s.len - 1
+--- off
+fn find(m, k)
+	mask = m.s.len - 1
+## params/return inferred (generic) vs typed
+--- on
+fn find m, k
+	mask = m.s.len - 1
+	i = hash(k) & mask
+--- off
+fn find(m *Map, k str) *Slot
+	mask = m.s.len - 1
+	i = hash(k) & mask
+## paren-less statement call
+--- on
+	print "sorted {a[0]} {a[a.len - 1]}"
+	swap a[s], a[last]
+--- off
+	print("sorted {a[0]} {a[a.len - 1]}")
+	swap(a[s], a[last])
+## nullary method without parens
+--- on
+	for line in read(args[1] else "data.csv")?.lines
+--- off
+	for line in read(args[1] else "data.csv")?.lines()
+## method chain (UFCS) vs pipeline |> (on = chain)
+--- on
+		send(c, buf[..n].upper)?
+--- off
+		buf[..n] |> upper |> send(c)?
+## nested call vs pipeline |> (on = nested)
+--- on
+		send(c, upper(buf[..n]))?
+--- off
+		buf[..n] |> upper |> send(c)?
+## inline body for short if (no then)
+--- on
+	if a.len < 2 ret
+	last = a.len - 1
+--- off
+	if a.len < 2
+		ret
+	last = a.len - 1
+## inline body with then
+--- on
+	if a.len < 2 then ret
+	last = a.len - 1
+--- off
+	if a.len < 2
+		ret
+	last = a.len - 1
+## inline if + else on one line
+--- on
+		sum += if neg then -v else v
+--- off
+		if neg
+			sum -= v
+		else
+			sum += v
+## comprehension vs loop
+--- on
+	write(args[2], ["{i + 1}: {line}\n" for i, line in text.lines])?
+--- off
+	parts = new [text.lines.len]str
+	for i, line in text.lines
+		parts[i] = "{i + 1}: {line}\n"
+	write(args[2], parts)?
+## string interpolation vs printf-style
+--- on
+	print("rows={rows} sum={sum:.2}")
+--- off
+	print(fmt("rows=%d sum=%.2f", rows, sum))
+## multi-assignment init
+--- on
+	n, o, b, q, e = 0, 0, 0, false, false
+--- off
+	n = 0
+	o = 0
+	b = 0
+	q = false
+	e = false
+## truthiness of str/ints
+--- on
+	while m.s[i].key and m.s[i].key != k
+--- off
+	while m.s[i].key.len > 0 and m.s[i].key != k
+## or= (assign if falsy)
+--- on
+	memo[n] or= fib(n - 1, memo) + fib(n - 2, memo)
+	memo[n]
+--- off
+	if not memo[n]
+		memo[n] = fib(n - 1, memo) + fib(n - 2, memo)
+	memo[n]
+## match expression vs if chain
+--- on
+		v = match c
+			'+' -> v + r
+			'-' -> v - r
+			'*' -> v * r
+			else -> v / r
+--- off
+		if c == '+'
+			v = v + r
+		else if c == '-'
+			v = v - r
+		else if c == '*'
+			v = v * r
+		else
+			v = v / r
+## error fallback (else) vs explicit check
+--- on
+	port = int(args[1]) else 7878
+--- off
+	port = 7878
+	if args.len > 1
+		port = int(args[1])
+## ? propagation vs explicit check
+--- on
+	s = listen(port)?
+	n = recv(c, buf)?
+--- off
+	s = listen(port)
+	if s < 0
+		err s
+	n = recv(c, buf)
+	if n < 0
+		err n
+## structs by reference (no & and *)
+--- on
+	add(m, w, 1)
+	find(m, o.key) = o
+--- off
+	add(&m, w, 1)
+	*find(&m, o.key) = o
+## default arena vs explicit arena
+--- on
+	m = Map{s: new [8]Slot}
+--- off
+	arena a
+		m = Map{s: new [8]Slot in a, a: a}
+## print vs say (name cost)
+--- on
+	print("listening on {port}")
+--- off
+	say("listening on {port}")
+## implicit numeric narrowing vs explicit
+--- on
+		v = x >> 8
+--- off
+		v = int(x >> 8)
+## literal suffix u vs conversion
+--- on
+	x = 12345u
+--- off
+	x = uint(12345)
+## membership in vs or-chain
+--- on
+	if c in "[{"
+--- off
+	if c == '[' or c == '{'
+## bare for = infinite loop vs loop keyword
+--- on
+	for
+		c = accept(s) else continue
+--- off
+	loop
+		c = accept(s) else continue
+## args global vs main params
+--- on
+fn main
+	port = int(args[1]) else 7878
+--- off
+fn main(a []str)!
+	port = if a.len > 1 then int(a[1]) else 7878
+## post-increment in expression
+--- on
+			f[n++] = s[b..o]
+--- off
+			f[n] = s[b..o]
+			n++
+## err with message vs print+code
+--- on
+	if args.len < 3
+		err "usage: in out"
+--- off
+	if args.len < 3
+		print("usage: in out")
+		err 2
+## struct literal with defaults
+--- on
+	m = Map{s: new [8]Slot}
+--- off
+	m = Map{s: new [8]Slot, len: 0}
+## fn one-liner (= expr) vs block
+--- on
+fn square x = x * x
+--- off
+fn square x
+	x * x
+## drop use line for prelude core
+--- on
+type Slot
+	key str
+--- off
+use io
+
+type Slot
+	key str
+## top-level entry statements vs fn main
+--- on
+rows, sum, f = 0, 0.0, new [16]str
+for line in read(args[1] else "data.csv")?.lines
+	if split(line, f) > 1
+		rows++
+		sum += real(f[1]) else 0
+print("rows={rows} sum={sum:.2}")
+--- off
+fn main
+	rows, sum, f = 0, 0.0, new [16]str
+	for line in read(args[1] else "data.csv")?.lines
+		if split(line, f) > 1
+			rows++
+			sum += real(f[1]) else 0
+	print("rows={rows} sum={sum:.2}")
+## python-style ternary (no then) vs if-then-else
+--- on
+	close = ']' if c == '[' else '}'
+--- off
+	close = if c == '[' then ']' else '}'
+## inline return after condition
+--- on
+		if p < min ret v
+--- off
+		if p < min
+			ret v
+## inline continue/break
+--- on
+		if split(line, f) < 2 continue
+--- off
+		if split(line, f) < 2
+			continue
+## finally vs later (line-start token cost)
+--- on
+	finally close(s)
+	finally close(c)
+--- off
+	later close(s)
+	later close(c)
+## global state instead of threading a parameter
+--- on
+memo = new [91]long
+fn fib n
+	if n < 2 ret n
+	memo[n] or= fib(n - 1) + fib(n - 2)
+--- off
+fn fib n, memo
+	if n < 2 ret n
+	memo[n] or= fib(n - 1, memo) + fib(n - 2, memo)
+memo = new [91]long
+## core sorted() vs hand loop
+--- on
+if not sorted(a) err "not sorted"
+--- off
+for i in 1..a.len
+	if a[i - 1] > a[i] err "not sorted"
+## else on the same line as inline if
+--- on
+	if c == '[' then x else y
+--- off
+	if c == '['
+		x
+	else
+		y
+## bare err (default code 1)
+--- on
+	if peek() != c err
+	else
+		err
+--- off
+	if peek() != c err 1
+	else
+		err 1
+## inline loop body (one simple statement)
+--- on
+	while s and alpha(s[0]) s++
+--- off
+	while s and alpha(s[0])
+		s++
+## zero-init declaration list vs initialised multi-assign
+--- on
+	n, o, b, q, e int
+--- off
+	n, o, b, q, e = 0, 0, 0, false, false

@@ -1,0 +1,9 @@
+{
+  "name": "09_json_kv",
+  "category": "parsing",
+  "description": "Flat JSON object parser into sum-type values with key lookup and match dispatch",
+  "args": ["{case_dir}/in.txt", "name", "version", "offset", "fast", "legacy", "big", "missing"],
+  "stdin": null,
+  "expected_exit": 0,
+  "features": ["sum-types", "match", "map", "errors", "bytes", "long"]
+}

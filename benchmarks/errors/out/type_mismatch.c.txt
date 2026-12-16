@@ -1,0 +1,4 @@
+type_mismatch.c: In function ‘f’:
+type_mismatch.c:2:13: error: initialization of ‘int’ from ‘char *’ makes integer from pointer without a cast [-Wint-conversion]
+    2 |     int n = "a";
+      |             ^~~
